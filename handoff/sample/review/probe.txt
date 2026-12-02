@@ -1,0 +1,10 @@
+video: h264 1920x1080 24/1 fps, 472 frames, pix_fmt yuv420p
+audio: aac 48000 Hz 2 ch, duration 19.667s
+container duration: 19.667s (expected 19.667s = 472 frames)
+decode to the end: no errors
+audio vs WAV at   1.00s: offset +0.00 ms, correlation 1.000
+audio vs WAV at   9.83s: offset +0.00 ms, correlation 1.000
+audio vs WAV at  18.07s: offset +0.00 ms, correlation 1.000
+motion: lowest half-second 0.66 (see motion.txt)
+subtitle 1: 7.800-13.360s  '维纳斯这么一吻，我哪还坐得住。'
+subtitle 2: 13.600-19.667s  '天才蒙蒙亮，她那一箭就正中我心。'

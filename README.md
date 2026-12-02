@@ -2,6 +2,8 @@
 
 **朋友的 Opus 请先打开[两轮任务书](OPUS.md)。第一轮交导演方案和给 Codex 的生图提示词；等 Codex 把图片交回来，第二轮做有声样片和 Goal 接手指令。**
 
+**两轮已交（12 月 2 日）**　有声样片 [taki-sample.mp4](handoff/sample/taki-sample.mp4)（00:00.000–00:19.667）· [导演方案和 80 秒分镜](handoff/01-direction.md) · [素材图单](handoff/01-assets.md) · [素材交付表](handoff/02-assets-ready.md) · [样片验收](handoff/sample/review.md) · [可重导的工程](handoff/sample/project/README.md) · [给 Codex 的 Goal](handoff/CODEX-GOAL.md)
+
 猫铃食堂是成都的一家女仆咖啡厅。奥斯卡在那里认识了 Taki，和她合拍过拍立得，也写过见面的 REPO（到店后的个人记录）。「反切」在这个项目里，是他把拍立得和见面感受做成作品，回送给画切的人。这一支做给他最喜欢的 Taki。
 
 **本轮已定**　Dominic Fike 版《The Kiss of Venus》，80.00 秒，按上下文重译的中文字幕，毛线定格动画。奥斯卡确认了中秋第一次拍的合照，也讲了几段记忆。导演可以根据已讲的记忆提出自己的故事，并注明工作假设。猫铃晨报、以护身符收尾、骷髅跳舞开场都曾是聊天里的备选。
