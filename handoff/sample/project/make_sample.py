@@ -1,6 +1,7 @@
-"""Frames + the song + the Chinese subtitles -> handoff/sample/taki-sample.mp4
+"""Frames + the song + the Chinese subtitles -> an MP4 (the whole film, or the 59-80 s sample)
 
-  python3 make_sample.py --frames <dir of fNNNN.png> [--out ../taki-sample.mp4] [--in 59.0 --frames-total 504]
+  python3 make_sample.py --frames <dir of fNNNN.png> --out ../../taki-mv.mp4 --in 0 --frames-total 1920
+  python3 make_sample.py --frames <dir> --out ../taki-sample.mp4 --in 59.0 --frames-total 504 --first 1416
 
 * Stop-motion holds: a frame that was not rendered (scene.py --twos) repeats the last rendered one.
 * Audio: the same window of taki/sound/venus-80s.wav, sample-accurate, 48 kHz.
@@ -79,6 +80,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "..", "taki-sample.mp4"))
     ap.add_argument("--in", dest="t_in", type=float, default=59.0)
     ap.add_argument("--frames-total", type=int, default=504)
+    ap.add_argument("--first", type=int, default=0, help="number of the frame file that starts the window")
     ap.add_argument("--ffmpeg", default=shutil.which("ffmpeg") or "ffmpeg")
     ap.add_argument("--crf", type=int, default=17)
     a = ap.parse_args()
@@ -88,7 +90,7 @@ def main():
     # 1. a contiguous sequence: held frames point at the last rendered pose
     last = None
     for f in range(n):
-        p = os.path.join(a.frames, f"f{f:04d}.png")
+        p = os.path.join(a.frames, f"f{f + a.first:04d}.png")
         if os.path.exists(p):
             last = p
         if last is None:
@@ -97,8 +99,9 @@ def main():
     # 2. subtitles for the window
     subs_dir = os.path.join(HERE, "subs")
     os.makedirs(subs_dir, exist_ok=True)
-    ass = os.path.join(subs_dir, "taki-sample.ass")
-    srt = os.path.join(subs_dir, "taki-sample.srt")
+    base = os.path.splitext(os.path.basename(a.out))[0]
+    ass = os.path.join(subs_dir, f"{base}.ass")
+    srt = os.path.join(subs_dir, f"{base}.srt")
     k = write_subs(parse_srt(os.path.join(REPO, "taki", "sound", "venus-zh.srt")), a.t_in, t_out, ass, srt)
     print(f"[sample] {k} subtitle cues in {a.t_in:.3f}-{t_out:.3f}s")
     # 3. encode: picture + the same window of the WAV + burned subtitles

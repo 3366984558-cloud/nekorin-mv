@@ -1,24 +1,41 @@
-"""Taki x The Kiss of Venus — 《天亮之前》 story sample, song time 59.00-80.00 (504 frames at 24 fps).
+"""Taki x The Kiss of Venus — 《天亮之前》, the whole film: song time 0.00-80.00 (1920 frames at 24 fps).
 
-Night at the museum on a knitted tablecloth: at midnight Taki's drawings climbed out of the sixteen
-polaroids and partied on the cloth.  The rule is the old one — be back in your card before the sun
-touches it.  This sample is the last 21 seconds of the night:
+Night at the museum on a knitted tablecloth: at midnight Taki's drawings climb out of the sixteen
+polaroids and party on the cloth.  The rule: light makes them paint again, so be back in your card
+before the sun comes up.
 
-  59.00-61.40  "湖面映着群山"     67's big bubble, the dreamer, hovers at the window watching the dawn come.
+   0.00- 7.80  intro              the desk lamp is on; the knitted clock ticks to twelve, the lamp goes off.
+                                   78's "!" begins to peel up — the lamp flickers on and it snaps flat (the
+                                   rule); dark again.
+   7.80-13.36  "维纳斯这么一吻"    78 wakes: its orange marks light up like a fuse, three "!" sparks hop to
+                                   69; 69's gold frame runs like theatre lights; on "go" it flashes.
+  13.36-19.68  "天才蒙蒙亮……"      73's little white arrow lifts off and shoots into 76 on "bullseye"; 76's
+                                   speed lines flash; the wake runs across the table, every card lights up
+                                   and 72's crosses, 81's hearts, 70's clouds and 68's bones pop out.
+  19.68-25.30  "今天的报纸"        everyone crowds in front of 71: its handwriting runs like a news ticker.
+  25.30-35.56  "站哪边"            76's 決闘: hearts and bones face the crosses down the middle aisle; they
+                                   lunge on "side", shove, and on "take" tumble into one heap.
+  35.56-42.84  "你想走吗？"        67's big bubble lifts off and drifts away toward the window; 77's
+                                   sparkles go dark as it passes ("有些事我也可以当没看见").
+  42.84-52.50  chorus             68's bones make a skeleton and dance; 75's HELLOWEEN lights letter by
+                                   letter, 80's zigzags flash, 82's dots twinkle.
+  52.50-59.00  "……正中我心" / gap  74's lake glimmers; everyone lies down beside their cards; the clock
+                                   spins through the night to 5:57.
+  59.00-61.40  "湖面映着群山"     67's big bubble, the dreamer, hovers at the window: the sky is turning pink.
   61.40-65.10  "……承受得住吗？"   the others doze on the cloth beside their cards in the moonlight: 68's bones,
                                    70's clouds, 72's red crosses, 81's hearts.  67 has an empty bubble.
   65.10-68.70  "做梦，还是醒着？"  the knitted alarm clock ticks to six and rings on "awake"; everyone jumps.
   68.70-72.65  "世界摇晃"         the cloth jolts on "if / world / to / shake"; on each jolt one card's drawings
-                                   hop home and are paint again; the sunlight edge sweeps in from the window.
-  72.65-74.95  "碎掉吗？"         the light creeps toward 67; the bubble races back, too far; on "break" it holds.
+                                   hop home and are paint again.
+  72.65-74.95  "碎掉吗？"         67 is still empty; the bubble races back, too far; on "break" it holds.
   74.95-77.40  "我们依然醒着？"   79's omamori bow throws its loop, catches the bubble and swings it home on
-                                   "awake" as the sun reaches the card.
+                                   "awake".  Only then does the sun come over the trees and flood the table.
   77.40-80.00                     morning; everything is in place.  The painted bubble hops once: still awake.
 
 Every frame is a pure function of song time t.  Blender 4.5:
   blender -b --factory-startup -P scene.py -- --out <dir> [--twos] [--preview] [--spp 48]
-          [--only 0,120] [--frames 0-503] [--skip-existing]
-Frame f of the sample is song time T_IN + f / 24.
+          [--only 0,120] [--frames 0-1919] [--skip-existing]
+Frame f is song time T_IN + f / 24.
 """
 import argparse
 import json
@@ -38,12 +55,27 @@ import yarnkit as yk  # noqa: E402
 import looks as lk  # noqa: E402
 
 FPS = 24
-T_IN = 59.0
-N_FRAMES = 504
+T_IN = 0.0
+N_FRAMES = 1920
 PHOTOS = os.path.join(REPO, "taki", "photos")
 PREP = os.path.join(HERE, "prep", "out")
 # snaps that are animated on ones; everything else moves on twos like hand-posed stop motion
-ONES = [(66.55, 66.80), (72.10, 72.45), (75.10, 75.80), (77.05, 77.50)]
+ONES = [(6.90, 7.50), (14.70, 15.05), (33.30, 33.70), (66.55, 66.80), (72.10, 72.45), (75.10, 75.80),
+        (77.05, 77.50)]
+# the beat grid of venus-80s.wav (librosa, about 89 BPM)
+BEATS = [0.26, 1.02, 1.72, 2.37, 3.0, 3.69, 4.37, 5.04, 5.71, 6.36, 7.01, 7.66, 8.31, 8.94, 9.64, 10.26,
+         10.89, 11.61, 12.33, 13.03, 13.68, 14.3, 15.0, 15.65, 16.3, 17.0, 17.67, 18.32, 18.99, 19.62, 20.25,
+         20.92, 21.57, 22.24, 22.92, 23.59, 24.26, 24.92, 25.57, 26.24, 26.91, 27.59, 28.26, 28.93, 29.58,
+         30.26, 30.93, 31.6, 32.25, 32.93, 33.6, 34.25, 34.95, 35.6, 36.25, 36.92, 37.59, 38.27, 38.94,
+         39.59, 40.26, 40.91, 41.59, 42.24, 42.89, 43.56, 44.26, 44.93, 45.58, 46.25, 46.93, 47.58, 48.25,
+         48.92, 49.6, 50.27, 50.94, 51.59, 52.27, 52.92, 53.59, 54.27, 54.92, 55.57, 56.26, 56.94, 57.61,
+         58.28, 58.93, 59.61, 60.28, 60.93, 61.6, 62.25, 62.93, 63.6, 64.25, 64.92, 65.62, 66.27, 66.94,
+         67.62, 68.29, 68.92, 69.61, 70.29, 70.96, 71.59, 72.4, 73.21, 73.91, 74.61, 75.23, 75.88, 76.58,
+         77.25, 77.93, 78.58]
+
+
+def beats_in(a, b):
+    return [x for x in BEATS if a <= x < b]
 
 KNIT_TOP = 0.20          # height of the knitted cloth surface (cm)
 CARD_TH = 0.09           # polaroid thickness
@@ -68,6 +100,10 @@ def ease_out(x):
 def ease_in(x):
     x = clamp(x)
     return x ** 3
+
+
+def linear(x):
+    return clamp(x)
 
 
 def seg(t, t0, t1, fn=smooth):
@@ -179,7 +215,10 @@ CARDS = {  # number: (centre x, centre y, rotation deg) on the cloth, cm
     71: (0.2, 21.4, 3.0), 81: (10.6, 21.0, -4.0), 72: (20.8, 21.6, -2.0), 82: (30.6, 21.8, 5.0),
     78: (0.2, 32.2, 4.0), 69: (10.4, 32.0, -5.0), 73: (20.4, 32.4, 3.0), 76: (30.6, 32.0, -4.0),
 }
-SWAP = (67, 68, 70, 72, 79, 81)       # cards whose drawings leave them
+SWAP = (67, 68, 70, 72, 73, 78, 79, 81)       # cards whose drawings leave them
+GLOW_PROPS = ("glow", "front", "chase", "phase", "alt", "twk")
+GLOW_K = 2.6                                     # emission of a fully awake stroke
+LAMP_E = 16000.0                                 # the desk lamp, watts
 
 
 def jpg_size(n):
@@ -240,7 +279,66 @@ def photo_swap_material(n, swap):
     bsdf.inputs["Coat Weight"].default_value = 0.05      # a little film gloss; more would mirror the moon and sun
     bsdf.inputs["Specular IOR Level"].default_value = 0.18
     bsdf.inputs["Coat Roughness"].default_value = 0.3
+    gpath = os.path.join(PREP, f"{n}_glow.png")
+    if os.path.exists(gpath):
+        add_glow(nt, bsdf, gpath, os.path.join(PREP, f"{n}_order.png"), both.outputs[0] if swap else None)
     return m
+
+
+def add_glow(nt, bsdf, gpath, opath, swapped):
+    """Her strokes light up when the card is awake.  Object properties drive it:
+    glow (strength), front (a fuse running along the card's order map, 0..1.1), chase/phase (lights
+    running round like a marquee), alt (-1..1: left or right group, title in the middle), twk (twinkle)."""
+    def tex(path, data):
+        t_ = nt.nodes.new("ShaderNodeTexImage")
+        t_.image = bpy.data.images.load(path)
+        if data:
+            t_.image.colorspace_settings.name = 'Non-Color'
+        t_.interpolation = 'Linear'
+        return t_
+
+    def prop(name):
+        a = nt.nodes.new("ShaderNodeAttribute")
+        a.attribute_type = 'OBJECT'
+        a.attribute_name = name
+        return a.outputs["Fac"]
+
+    def op(o, a, b=None, clamp=False):
+        n_ = nt.nodes.new("ShaderNodeMath")
+        n_.operation = o
+        n_.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n_.inputs[i].default_value = v
+            else:
+                nt.links.new(v, n_.inputs[i])
+        return n_.outputs[0]
+    gt = tex(gpath, False)
+    ot = tex(opath, True)
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(ot.outputs["Color"], sep.inputs[0])
+    R, G, B = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+    fuse = op('ADD', op('MULTIPLY', op('SUBTRACT', prop("front"), R), 14.0), 1.0, clamp=True)
+    tau = 2 * math.pi
+    run = op('SINE', op('MULTIPLY', op('SUBTRACT', op('MULTIPLY', R, 10.0), prop("phase")), tau))
+    wave = op('SUBTRACT', 1.0, op('MULTIPLY', prop("chase"), op('ADD', op('MULTIPLY', run, 0.5), 0.5)))
+    altf = op('MAXIMUM', op('ADD', op('MULTIPLY', op('SUBTRACT', op('MULTIPLY', G, 2.0), 1.0), prop("alt")), 1.0), 0.0)
+    tw_s = op('SINE', op('MULTIPLY', op('ADD', B, prop("phase")), tau))
+    tw = op('SUBTRACT', 1.0, op('MULTIPLY', prop("twk"), op('ADD', op('MULTIPLY', tw_s, 0.5), 0.5)))
+    s = op('MULTIPLY', op('MULTIPLY', op('MULTIPLY', prop("glow"), fuse), op('MULTIPLY', wave, altf)), tw)
+    s = op('MULTIPLY', s, GLOW_K)
+    if swapped is not None:
+        s = op('MULTIPLY', s, op('SUBTRACT', 1.0, swapped))
+    em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(gt.outputs["Color"], em.inputs["Color"])
+    nt.links.new(s, em.inputs["Strength"])
+    out = [n_ for n_ in nt.nodes if n_.bl_idname == "ShaderNodeOutputMaterial"][0]
+    add = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(bsdf.outputs[0], add.inputs[0])
+    nt.links.new(em.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs["Surface"])
 
 
 class Card:
@@ -269,6 +367,8 @@ class Card:
         self.ob = bpy.data.objects.new(f"card{n}", me)
         bpy.context.scene.collection.objects.link(self.ob)
         self.ob["lift"] = 0.0
+        for p in GLOW_PROPS:
+            self.ob[p] = 0.0
         x, y, r = CARDS[n]
         self.base = Matrix.Translation((x, y, CARD_Z)) @ Matrix.Rotation(math.radians(r), 4, 'Z')
         self.ob.matrix_world = self.base
@@ -423,48 +523,93 @@ def glow_yarn(mat, color):
 
 
 # ------------------------------------------------------------------ a guest: one drawing out for the night
-class Guest:
-    """One of Taki's drawings that spent the night on the cloth.  Its strands are kept in the card's
-    space; home is exactly where it is painted.  It hops home at t_ret and is paint again on landing."""
+DZ_CLOTH = KNIT_TOP + 0.04 - CARD_Z - CARD_TH    # from its painted height down onto the cloth
 
-    def __init__(self, card, homes, strands, out_xy, out_dz, out_rot, t_ret, seed):
+
+class Guest:
+    """One of Taki's drawings, out for the night.  Its strands are kept in the card's space; home is
+    exactly where it is painted.  keys = [(t, state)], state None = home (paint on the card) or
+    (x, y, rot, dz[, hop]) in world cm, rot in degrees relative to the drawing as painted, hop = the arc of
+    the move into this state (default: little walking hops; leaving and coming home are one big hop)."""
+
+    def __init__(self, card, homes, strands, seed, floating=False, grow=1.0):
         self.card, self.homes, self.strands = card, homes, strands
         self.c = np.mean(np.concatenate([h for h, _ in homes]), 0)
-        inv = card.base.inverted()
-        o = inv @ Vector((out_xy[0], out_xy[1], CARD_Z))
-        self.off = np.array([o.x - self.c[0], o.y - self.c[1], out_dz])
-        self.rot = math.radians(out_rot)
-        self.t_ret = t_ret
-        self.t_land = t_ret + 0.42
+        self.inv = card.base.inverted()
+        w = card.base @ Vector((float(self.c[0]), float(self.c[1]), float(self.c[2])))
+        self.home_xy = np.array([w.x, w.y])
+        P = np.concatenate([h for h, _ in homes])[:, :2] - self.c[:2]
+        _, evec = np.linalg.eigh(P.T @ P)
+        v = evec[:, 1]
+        self.axis = math.degrees(math.atan2(v[1], v[0])) + CARDS[card.n][2]   # long axis, world degrees
+        self.length = 2 * float(np.max(np.abs(P @ v)))
+        self.floating, self.grow = floating, grow
         rng = np.random.default_rng(seed)
         self.ph = rng.uniform(0, 6.28)
         self.spin = rng.normal(0, 0.5)
+        self.keys = []
+        self.fx = None                   # t, guest -> (dz, rot, dx, dy) on top of the keys
+        self.t_ret = self.t_land = 1e9   # the dawn hop home (set by the plan)
+        self.team = ""
+
+    def _v(self, s):
+        if s is None:
+            return np.array([self.home_xy[0], self.home_xy[1], 0.0, 0.0]), None
+        return np.array(s[:4], float), (s[4] if len(s) > 4 else None)
+
+    def at(self, t):
+        """None when home; else (x, y, rot, dz, arc, grow 0..1)."""
+        K = self.keys
+        if not K:
+            return None
+        if t < K[0][0]:
+            s = K[0][1]
+            return None if s is None else (*self._v(s)[0], 0.0, 1.0)
+        for (t0, s0), (t1, s1) in zip(K, K[1:]):
+            if t0 <= t < t1:
+                break
+        else:
+            s = K[-1][1]
+            return None if s is None else (*self._v(s)[0], 0.0, 1.0)
+        if s0 is None and s1 is None:
+            return None
+        (v0, _), (v1, hop) = self._v(s0), self._v(s1)
+        f = seg(t, t0, t1)
+        v = v0 * (1 - f) + v1 * f
+        dist = float(np.linalg.norm(v1[:2] - v0[:2]))
+        if s0 is None or s1 is None:            # off the card or back onto it: one hop
+            arc = (hop if hop is not None else 1.0 + 0.18 * dist) * math.sin(math.pi * f)
+            return (*v, arc, f if s0 is None else 1 - f)
+        if hop is not None:
+            arc = hop * math.sin(math.pi * f)
+        elif self.floating or dist < 0.05:
+            arc = 0.0
+        else:                                    # little hops, at most four a second
+            n = max(1, min(round(dist / 1.1), round((t1 - t0) * 4)))
+            arc = 0.28 * abs(math.sin(math.pi * n * f))
+        return (*v, arc, 1.0)
 
     def home(self, t):
-        return t >= self.t_land + 0.04
+        return self.at(t) is None
 
-    def pose(self, t, step, floating=False):
-        on = not self.home(t)
+    def pose(self, t, step):
+        st = self.at(t)
+        on = st is not None
         for s in self.strands:
             s.show(on)
         if not on:
             return
-        f = seg(t, self.t_ret, self.t_land, smooth)
-        away = 1 - f
-        off = self.off * away
-        dz = 0.0
-        # asleep on the cloth: slow breathing (clouds drift a little)
-        dz += away * (0.04 if not floating else 0.18) * math.sin(2 * math.pi * 0.42 * t + self.ph)
-        # the alarm: everyone jumps awake, then hops about with the jolts
-        dz += away * 0.55 * bump(t, 66.62 + 0.03 * (self.ph % 1), 0.07, 0.28)
-        dz += away * 0.35 * bump(t, 67.62 + 0.04 * (self.ph % 1), 0.06, 0.24)
-        dz += away * 0.30 * bump(t, 68.90 + 0.05 * (self.ph % 1), 0.06, 0.24)
-        th = self.rot * away + away * 0.25 * bump(t, 66.62, 0.07, 0.28) * self.spin
-        dist = float(np.linalg.norm(self.off[:2]))
-        arc = (1.0 + 0.18 * dist) * math.sin(math.pi * f)
+        x, y, rot, dz, arc, gf = st
+        ddz, drot, dx, dy = self.fx(t, self) if self.fx else (0.0, 0.0, 0.0, 0.0)
+        o = self.inv @ Vector((x + dx, y + dy, CARD_Z))
+        off = np.array([o.x - self.c[0], o.y - self.c[1], 0.0])
+        th = math.radians(rot + drot)
+        sc = 1 + (self.grow - 1) * gf
         for (H, closed), s in zip(self.homes, self.strands):
-            P = rot_z(H, self.c, th) + off
-            P[:, 2] += dz + arc
+            Q = H.copy()
+            Q[:, :2] = self.c[:2] + (Q[:, :2] - self.c[:2]) * sc
+            P = rot_z(Q, self.c, th) + off
+            P[:, 2] += dz + arc + ddz
             P = P + hand_jitter(step, len(P), 0.004, int(self.ph * 100))
             s.set(P, closed=closed)
 
@@ -489,10 +634,12 @@ class Set:
         self._wall()
         self._clock()
         self._guests()
+        self._messengers()
         self._bubble()
         self._charm()
         self._lights()
         self._camera()
+        choreograph(self)
         w = sc.world or bpy.data.worlds.new("w")
         sc.world = w
         w.use_nodes = True
@@ -516,9 +663,10 @@ class Set:
         far.data.materials.append(lk.knit_mesh_material("far_cloth", self.cloth_col, H, stitch_cm=0.42, sheen=0.8))
         add_rest(far)
 
-    # -- the far wall of the room (Codex plate A01), always out of focus
+    # -- the far wall of the room (Codex plate A01 with its sun painted out), always out of focus.
+    #    One disc rides in the window glass: the moon at night, the sun only once the bubble is home.
     def _wall(self):
-        img = os.path.join(REPO, "handoff", "assets", "A01-knit-room-dawn.png")
+        img = os.path.join(HERE, "textures", "window_nosun.png")
         bpy.ops.mesh.primitive_plane_add(size=1, location=(17.0, 62.0, 13.0), rotation=(math.radians(90), 0, 0))
         wall = bpy.context.object
         wall.scale = (96, 54.0, 1)
@@ -538,11 +686,69 @@ class Set:
         self.wall_tint = mix.inputs[7]
         nt.links.new(mix.outputs[2], em.inputs["Color"])
         self.wall_glow = em.inputs["Strength"]
-        nt.links.new(em.outputs[0], out.inputs["Surface"])
+        # the disc: distance in plate pixels from a centre that moves
+        uv = nt.nodes.new("ShaderNodeTexCoord")
+        cen = nt.nodes.new("ShaderNodeCombineXYZ")
+        self.disc_u, self.disc_v = cen.inputs[0], cen.inputs[1]
+        d = nt.nodes.new("ShaderNodeVectorMath")
+        d.operation = 'SUBTRACT'
+        nt.links.new(uv.outputs["UV"], d.inputs[0])
+        nt.links.new(cen.outputs[0], d.inputs[1])
+        sc = nt.nodes.new("ShaderNodeVectorMath")
+        sc.operation = 'MULTIPLY'
+        sc.inputs[1].default_value = (1672.0, 941.0, 0.0)
+        nt.links.new(d.outputs[0], sc.inputs[0])
+        ln = nt.nodes.new("ShaderNodeVectorMath")
+        ln.operation = 'LENGTH'
+        nt.links.new(sc.outputs[0], ln.inputs[0])
+        core = nt.nodes.new("ShaderNodeMapRange")
+        nt.links.new(ln.outputs["Value"], core.inputs["Value"])
+        self.disc_r0, self.disc_r1 = core.inputs["From Min"], core.inputs["From Max"]
+        halo = nt.nodes.new("ShaderNodeMapRange")
+        nt.links.new(ln.outputs["Value"], halo.inputs["Value"])
+        self.halo_r0, self.halo_r1 = halo.inputs["From Min"], halo.inputs["From Max"]
+        h2 = nt.nodes.new("ShaderNodeMath")
+        h2.operation = 'MULTIPLY'
+        nt.links.new(halo.outputs[0], h2.inputs[0])
+        nt.links.new(halo.outputs[0], h2.inputs[1])
+        h3 = nt.nodes.new("ShaderNodeMath")
+        h3.operation = 'MULTIPLY_ADD'
+        nt.links.new(h2.outputs[0], h3.inputs[0])
+        h3.inputs[1].default_value = 0.35
+        nt.links.new(core.outputs[0], h3.inputs[2])
+        glass = nt.nodes.new("ShaderNodeTexImage")
+        glass.image = bpy.data.images.load(os.path.join(HERE, "textures", "window_glass.png"))
+        glass.image.colorspace_settings.name = 'Non-Color'
+        gm = nt.nodes.new("ShaderNodeMath")
+        gm.operation = 'MULTIPLY'
+        nt.links.new(h3.outputs[0], gm.inputs[0])
+        nt.links.new(glass.outputs["Color"], gm.inputs[1])
+        st = nt.nodes.new("ShaderNodeMath")
+        st.operation = 'MULTIPLY'
+        nt.links.new(gm.outputs[0], st.inputs[0])
+        self.disc_strength = st.inputs[1]
+        dem = nt.nodes.new("ShaderNodeEmission")
+        self.disc_color = dem.inputs["Color"]
+        nt.links.new(st.outputs[0], dem.inputs["Strength"])
+        add = nt.nodes.new("ShaderNodeAddShader")
+        nt.links.new(em.outputs[0], add.inputs[0])
+        nt.links.new(dem.outputs[0], add.inputs[1])
+        nt.links.new(add.outputs[0], out.inputs["Surface"])
         wall.data.materials.append(m)
         wall.visible_shadow = False
         wall.visible_diffuse = False
         wall.visible_glossy = False
+
+    def set_disc(self, px, py, r, color, strength):
+        """The moon or the sun at plate pixel (px, py), radius r."""
+        self.disc_u.default_value = px / 1672.0
+        self.disc_v.default_value = 1.0 - py / 941.0
+        self.disc_r0.default_value = r
+        self.disc_r1.default_value = r * 0.82
+        self.halo_r0.default_value = r * 4.0
+        self.halo_r1.default_value = r
+        self.disc_color.default_value = (*color, 1.0)
+        self.disc_strength.default_value = strength
 
     # -- a knitted alarm clock: plum body, bone-white face, two bells and a hammer
     def _clock(self):
@@ -604,25 +810,19 @@ class Set:
                              seed=91, fuzz_per_cm=80)
 
     def clock_hands(self, minutes):
-        """minutes after 5:00; hands lie on the face (clock space, face toward -y)."""
+        """minutes after midnight (12-hour dial); hands lie on the face (clock space, face toward -y)."""
         cz = self.clock_cz
-        for s, L, ang, y in ((self.hand_h, 1.35, (5 + minutes / 60) * math.pi / 6, -0.98),
-                             (self.hand_m, 2.0, minutes * math.pi / 30, -1.10)):
+        for s, L, ang, y in ((self.hand_h, 1.35, ((minutes / 60) % 12) * math.pi / 6, -0.98),
+                             (self.hand_m, 2.0, (minutes % 60) * math.pi / 30, -1.10)):
             u = np.linspace(-0.18, 1, s.n)[:, None]
             d = np.array([math.sin(ang), 0, math.cos(ang)])
             P = np.array([0, y, cz]) + u * L * d
             s.set(P)
 
-    # -- the four cards whose drawings spent the night on the cloth (cluster in the middle)
+    # -- the four cards whose drawings spend the night on the cloth (cluster in the middle)
     def _guests(self):
-        pv = self.preview
-        bone = (0.86, 0.83, 0.76)
-        cloud = (0.90, 0.92, 0.95)
-        red = (0.62, 0.05, 0.035)
-        black = (0.02, 0.018, 0.022)
-        rim = (0.88, 0.88, 0.86)
         self.guests = {}
-        # (card, landing jolt, stagger, out spots (world x, y, rot), floating)
+        # (card, landing jolt at dawn, stagger, where each one sleeps (world x, y, rot), floating)
         plan = {
             81: (69.94, 0.05, [(4.0, 22.9, 20), (5.2, 20.9, -35), (4.1, 19.2, 60), (5.4, 24.4, -10)], False),
             72: (70.76, 0.04, [(24.7, 25.0, 30), (26.5, 24.0, -20), (25.2, 22.5, 55), (27.0, 21.3, 10),
@@ -637,45 +837,68 @@ class Set:
             d = json.load(open(os.path.join(PREP, f"{n}.json")))
             lst = []
             for k, (e, (ox, oy, orot)) in enumerate(zip(d["guests"], spots)):
-                homes, strands = [], []
-                seed = n * 100 + k
-                if "outline" in e:
-                    O = c.localv(np.array(e["outline"], float))
-                    O = resample_n(O, 90, closed=True)[:-1]
-                    cen = O.mean(0)
-                    col, ry = (bone, 0.065) if n == 68 else (cloud, 0.08)
-                    scales = (1.0, 0.55) if n == 68 else (1.0, 0.70, 0.42)
-                    for j, sc_ in enumerate(scales):
-                        Hp = cen + (O - cen) * np.array([sc_, sc_, 1])
-                        Hp[:, 2] = CARD_TH + ry
-                        L = yk.arclen(np.concatenate([Hp, Hp[:1]]))[-1]
-                        homes.append((Hp, True))
-                        strands.append(Strand(f"g{n}_{k}_{j}", max(60, int(L * 45)), ry, col, L, parent=c.ob,
-                                              preview=pv, seed=seed + j, fuzz_per_cm=130))
-                elif "strokes" in e:
-                    for j, (a_, b_) in enumerate(e["strokes"]):
-                        Hp = c.localv(np.array([a_, b_], float))
-                        Hp = resample_n(Hp, 40)
-                        Hp[:, 2] = CARD_TH + 0.085 + (0.05 if j else 0.0)
-                        homes.append((Hp, False))
-                        strands.append(Strand(f"g{n}_{k}_{j}", 40, 0.085, red, 1.0, parent=c.ob, preview=pv,
-                                              seed=seed + j, fuzz_per_cm=130))
-                elif "heart" in e:
-                    cx, cy, w, h = e["heart"]
-                    sp = np.concatenate([heart_px(cx, cy + 4, w * s_ * 0.8, h * s_ * 0.8, 60)
-                                         for s_ in (1.0, 0.74, 0.5, 0.26)])
-                    Hs = c.localv(sp, 0.0)
-                    Hs[:, 2] = CARD_TH + 0.075
-                    Ho = c.localv(heart_px(cx, cy + 4, w * 1.0, h * 1.0, 80), 0.0)
-                    Ho[:, 2] = CARD_TH + 0.09
-                    for j, (Hp, col, ry, closed) in enumerate(((Hs, black, 0.075, False), (Ho, rim, 0.06, True))):
-                        L = yk.arclen(Hp)[-1]
-                        homes.append((Hp, closed))
-                        strands.append(Strand(f"g{n}_{k}_{j}", max(80, int(L * 40)), ry, col, L, parent=c.ob,
-                                              preview=pv, seed=seed + j, fuzz_per_cm=130))
-                out_dz = 1.2 if floating else (KNIT_TOP + 0.04 - CARD_Z - CARD_TH) + 0.05 * (k % 3)
-                lst.append(Guest(c, homes, strands, (ox, oy), out_dz, orot, tg + dt * k, seed))
+                g = self._guest(c, n, k, e, floating)
+                g.sleep = (ox, oy, orot, 1.2 if floating else DZ_CLOTH + 0.05 * (k % 3))
+                g.t_ret = tg + dt * k
+                g.t_land = g.t_ret + 0.42
+                lst.append(g)
             self.guests[n] = (lst, floating)
+
+    # -- 78's three "!" sparks and 73's little arrow: the messengers that wake the table
+    def _messengers(self):
+        for n, col, ry, grow in ((78, (0.80, 0.17, 0.05), 0.085, 1.0), (73, (0.92, 0.92, 0.90), 0.075, 2.4)):
+            c = self.cards[n]
+            d = json.load(open(os.path.join(PREP, f"{n}.json")))
+            lst = [self._guest(c, n, k, e, False, color=col, ry=ry, grow=grow) for k, e in enumerate(d["guests"])]
+            for g in lst:
+                for s in g.strands:            # they carry a little light of their own across the dark table
+                    glow_yarn(s.ob.data.materials[0], col).default_value = 0.9 if n == 78 else 0.6
+            self.guests[n] = (lst, False)
+
+    def _guest(self, c, n, k, e, floating, color=None, ry=0.085, grow=1.0):
+        pv = self.preview
+        bone = (0.86, 0.83, 0.76)
+        cloud = (0.90, 0.92, 0.95)
+        red = (0.62, 0.05, 0.035)
+        black = (0.02, 0.018, 0.022)
+        rim = (0.88, 0.88, 0.86)
+        homes, strands = [], []
+        seed = n * 100 + k
+        if "outline" in e:
+            O = c.localv(np.array(e["outline"], float))
+            O = resample_n(O, 90, closed=True)[:-1]
+            cen = O.mean(0)
+            col, ry = (bone, 0.065) if n == 68 else (cloud, 0.08)
+            scales = (1.0, 0.55) if n == 68 else (1.0, 0.70, 0.42)
+            for j, sc_ in enumerate(scales):
+                Hp = cen + (O - cen) * np.array([sc_, sc_, 1])
+                Hp[:, 2] = CARD_TH + ry
+                L = yk.arclen(np.concatenate([Hp, Hp[:1]]))[-1]
+                homes.append((Hp, True))
+                strands.append(Strand(f"g{n}_{k}_{j}", max(60, int(L * 45)), ry, col, L, parent=c.ob,
+                                      preview=pv, seed=seed + j, fuzz_per_cm=130))
+        elif "strokes" in e:
+            for j, P in enumerate(e["strokes"]):
+                Hp = resample_n(c.localv(np.array(P, float)), 40)
+                Hp[:, 2] = CARD_TH + ry + (0.05 if j else 0.0)
+                L = yk.arclen(Hp)[-1]
+                homes.append((Hp, False))
+                strands.append(Strand(f"g{n}_{k}_{j}", 40, ry, color or red, max(L, 1.0), parent=c.ob,
+                                      preview=pv, seed=seed + j, fuzz_per_cm=130))
+        elif "heart" in e:
+            cx, cy, w, h = e["heart"]
+            sp = np.concatenate([heart_px(cx, cy + 4, w * s_ * 0.8, h * s_ * 0.8, 60)
+                                 for s_ in (1.0, 0.74, 0.5, 0.26)])
+            Hs = c.localv(sp, 0.0)
+            Hs[:, 2] = CARD_TH + 0.075
+            Ho = c.localv(heart_px(cx, cy + 4, w * 1.0, h * 1.0, 80), 0.0)
+            Ho[:, 2] = CARD_TH + 0.09
+            for j, (Hp, col, ry_, closed) in enumerate(((Hs, black, 0.075, False), (Ho, rim, 0.06, True))):
+                L = yk.arclen(Hp)[-1]
+                homes.append((Hp, closed))
+                strands.append(Strand(f"g{n}_{k}_{j}", max(80, int(L * 40)), ry_, col, L, parent=c.ob,
+                                      preview=pv, seed=seed + j, fuzz_per_cm=130))
+        return Guest(c, homes, strands, seed, floating=floating, grow=grow)
 
     # -- the dreamer: 67's big bubble, out at the window
     def _bubble(self):
@@ -738,6 +961,8 @@ class Set:
         self.rim = area("rim", (15, 58, 14), (15, 0, 0), 30.0, 2600, (0.6, 0.65, 1.0))
         self.clock_fill = area("clock_fill", (CLOCK[0] + 4, CLOCK[1] - 16, 9), (CLOCK[0], CLOCK[1], 4), 8.0, 900,
                                (0.70, 0.76, 1.0))
+        # the desk lamp, off screen above the near left corner: on until midnight
+        self.lamp = area("lamp", (-12, -6, 40), (14, 18, 0), 14.0, 0.0, (1.0, 0.66, 0.36))
         # dawn: a low warm sun from the window; a hidden blocker over the table makes its edge sweep
         self.dawn = sun("dawn", (0.55, 0.62, 0.85), 0.0, (1.0, 0.70, 0.42), 1.2)   # its glare misses the camera
         bpy.ops.mesh.primitive_plane_add(size=1, location=(15, -150, 14.0))
@@ -784,47 +1009,358 @@ JOLTS = [(68.90, 0.25), (69.94, 0.40), (70.76, 0.55), (71.64, 0.70), (72.18, 1.3
 RING = (66.58, 72.60)            # the alarm rings from "awake" until everyone is home
 LAND = 77.14                     # "awake": the bubble is home
 WINK = 79.35
+MIDNIGHT = 5.71                  # the clock reaches twelve and the lamp goes off
+FLICKER = (6.95, 7.45)           # the lamp comes on once more: the lifting "!" snaps back to paint
+LEAVE = 36.25                    # the bubble lifts off 67
+SUNRISE = 77.42                  # the sun clears the trees only after the bubble is home
+HIT = 14.93                      # 73's arrow lands in 76 ("bullseye" 14.76)
+SKEL = (15.6, 16.0)              # where the skeleton dances, in the middle aisle
 
-DAWN_EDGE = [(69.80, 52.0), (70.50, 38.0), (71.45, 25.9), (72.20, 19.0), (72.95, 15.2), (73.60, 8.5),
-             (74.65, 4.9), (74.72, 4.8), (77.10, 3.6), (77.35, 1.0), (77.90, -14.0)]
+
+def t_wave(n):
+    """The wake runs out from 76 (where the arrow hit) across the whole table."""
+    if n == 76:
+        return HIT
+    x, y, _ = CARDS[n]
+    return 15.65 + 0.06 * math.hypot(x - CARDS[76][0], y - CARDS[76][1])
 
 
 def shake_amount(t):
     return sum(a * bump(t, tj, 0.04, 0.26) for tj, a in JOLTS)
 
 
+WAKE_HOPS = {78: [(7.80, 0.25)], 69: [(10.26, 0.2), (13.14, 0.35)], 73: [(13.68, 0.2)], 76: [(HIT, 0.45)],
+             71: [(20.25, 0.15)], 75: [(48.92, 0.2)], 80: [(48.92, 0.2)], 74: [(52.6, 0.15)]}
+
+
 def card_hop(n, t):
-    if shake_amount(t) < 1e-3:
-        return 0.0, 0.0, 0.0
     rng = np.random.default_rng(n * 31)
     ph = rng.uniform(0, 0.05)
-    dz = sum(a * (0.10 if a < 1 else 0.30) * bump(t, tj + ph, 0.05, 0.22) for tj, a in JOLTS)
-    return dz, dz * rng.normal(0, 0.12), dz * rng.normal(0, 0.12)
+    tx, ty = rng.normal(0, 0.12), rng.normal(0, 0.12)
+    ev = WAKE_HOPS.get(n, []) + [(t_wave(n), 0.22)]
+    # the chorus: the whole table dances, a few cards on each beat
+    ev += [(b, 0.12) for i, b in enumerate(beats_in(42.84, 52.5)) if (i + n) % 4 == 0]
+    dz = sum(a * bump(t, tj + ph, 0.06, 0.24) for tj, a in ev)
+    dz += sum(a * (0.10 if a < 1 else 0.30) * bump(t, tj + ph, 0.05, 0.22) for tj, a in JOLTS)
+    if dz < 1e-4:
+        return 0.0, 0.0, 0.0
+    return dz, dz * tx, dz * ty
 
 
 def clock_minutes(t):
-    """5:57 at the start; the minute hand jumps on beats to 6:00 on "awake"."""
-    m = 57.0
+    """11:58 at the start, twelve at MIDNIGHT; the night spins by to 5:57; then on beats to 6:00 on "awake"."""
+    if t < 55.4:
+        return 718 + spring(t, 5.04, 0.10, 2.6, 6.0) + spring(t, MIDNIGHT, 0.10, 2.6, 6.0)
+    if t < 59.0:
+        return 720 + 357 * seg(t, 55.4, 58.6)
+    m = 1077.0
     for tj in (63.599, 64.923, 66.58):
         m += spring(t, tj, 0.10, 2.6, 6.0)
     return m
 
 
+def lamp_on(t):
+    return t < MIDNIGHT or FLICKER[0] <= t < FLICKER[1]
+
+
 def bubble_state(S, t):
-    """(centre, tilt 0..1 (0 = facing the window, 1 = lying flat), visible) of the dreamer."""
+    """(centre, tilt 0..1 (0 = facing the window, 1 = lying flat)) of the dreamer."""
     W = WINDOW_SPOT + np.array([0.10 * math.sin(1.7 * t), 0.0, 0.16 * math.sin(2 * math.pi * 0.45 * t)])
     home = S.b_home
+    if t < LEAVE:
+        return home, 1.0
+    if t < 42.6:            # up off the card, past 77, over the far rows to the window
+        keys = [(LEAVE, home), (36.85, home + np.array([0, 0, 1.5])), (37.52, home + np.array([0.4, 0.3, 1.9])),
+                (38.40, (27.4, 6.4, 2.8)), (38.95, (29.4, 9.6, 2.5)), (39.60, (27.6, 20.0, 4.6)), (41.00, (21.0, 38.0, 7.2)), (42.60, W)]
+        c = track(t, keys)
+        c[2] += 0.12 * math.sin(2 * math.pi * 0.9 * t) * seg(t, 36.85, 37.3)
+        return c, 1 - seg(t, LEAVE, 36.85)
     if t < 72.65:
         return W, 0.0
     if t < 75.55:
         keys = [(72.65, W), (73.25, (15.5, 33.0, 7.8)), (73.95, (14.2, 19.0, 6.6)), (74.65, (13.2, 9.8, 5.4)),
                 (74.95, (13.1, 9.4, 5.35)), (75.55, (12.6, 7.2, 4.9))]
-        return track(t, keys, lambda x: x), 0.0
+        return track(t, keys, linear), 0.0
     keys = [(75.94, (12.6, 7.2, 4.9)), (76.40, (12.0, 4.4, 4.2)), (76.90, home + np.array([0.4, 1.0, 1.4])),
             (LAND, home)]
     c = track(t, keys)
     c[2] += 0.12 * bump(t, 75.55, 0.05, 0.25)         # caught: a little jerk
     return c, seg(t, 76.2, 76.95)
+
+
+# ------------------------------------------------------------------ the night's choreography
+def out(x, y, rot=0.0, dz=DZ_CLOTH, hop=None):
+    return (x, y, rot, dz) if hop is None else (x, y, rot, dz, hop)
+
+
+def skeleton_pose(bones, which, sway):
+    """Nine bones as a little dancing skeleton lying on the cloth, head toward the window (+y).
+    which 0 / 1: the two poses it swaps between on the beat.  Returns one out() per bone."""
+    order = sorted(range(len(bones)), key=lambda i: -bones[i].length)
+    roles = ["spine", "thighL", "thighR", "armL", "armR", "shinL", "shinR", "foreL", "foreR"]
+    L = {roles[j]: bones[i].length * 0.9 for j, i in enumerate(order)}
+    cx, cy = SKEL[0] + sway, SKEL[1]
+    neck = np.array([cx, cy + L["spine"] / 2 + 0.25])
+    hip = np.array([cx, cy - L["spine"] / 2 + 0.25])
+    A = {  # joint angles, degrees (0 = +x, 90 = toward the window)
+        0: dict(armL=150, foreL=105, armR=30, foreR=75, thighL=255, shinL=265, thighR=285, shinR=275),
+        1: dict(armL=200, foreL=245, armR=-20, foreR=-65, thighL=225, shinL=200, thighR=280, shinR=272),
+    }[which]
+    P = {"spine": ((neck + hip) / 2, 90.0)}
+    for side, sx in (("L", -1), ("R", 1)):
+        sh = neck + np.array([0.25 * sx, -0.15])
+        a1, a2 = A["arm" + side], A["fore" + side]
+        d1 = np.array([math.cos(math.radians(a1)), math.sin(math.radians(a1))])
+        d2 = np.array([math.cos(math.radians(a2)), math.sin(math.radians(a2))])
+        el = sh + d1 * L["arm" + side]
+        P["arm" + side] = (sh + d1 * L["arm" + side] / 2, a1)
+        P["fore" + side] = (el + d2 * L["fore" + side] / 2, a2)
+        hp = hip + np.array([0.22 * sx, 0.0])
+        a3, a4 = A["thigh" + side], A["shin" + side]
+        d3 = np.array([math.cos(math.radians(a3)), math.sin(math.radians(a3))])
+        d4 = np.array([math.cos(math.radians(a4)), math.sin(math.radians(a4))])
+        kn = hp + d3 * L["thigh" + side]
+        P["thigh" + side] = (hp + d3 * L["thigh" + side] / 2, a3)
+        P["shin" + side] = (kn + d4 * L["shin" + side] / 2, a4)
+    res = [None] * len(bones)
+    for j, i in enumerate(order):
+        (x, y), ang = P[roles[j]]
+        res[i] = out(float(x), float(y), ang - bones[i].axis, DZ_CLOTH + 0.02 * (j % 2))
+    return res
+
+
+def choreograph(S):
+    """Who is where all night.  Guests leave their cards when the wake reaches them."""
+    H, X, C, B = (S.guests[n][0] for n in (81, 72, 70, 68))
+    rng = np.random.default_rng(7)
+    # popping out where the wake reaches them
+    pop = {81: [(7.8, 16.6), (9.6, 16.2), (11.4, 16.7), (13.0, 16.3)],
+           72: [(16.4, 24.8), (17.2, 23.4), (15.6, 22.6), (16.9, 21.4), (15.5, 20.2), (16.8, 19.0), (15.9, 17.8)],
+           70: [(15.8, 12.2), (25.4, 12.0)],
+           68: [(14.2, 13.8), (15.6, 14.2), (17.0, 13.6), (14.4, 12.0), (15.8, 11.6), (17.2, 12.2), (14.6, 10.0),
+                (16.0, 9.6), (17.0, 8.4)]}
+    # crowding in front of 71 to read its headline
+    front = sorted([(x, y) for y in (16.7, 15.6, 14.5) for x in (-2.8, -1.4, 0.0, 1.4, 2.8, 4.2)]
+                   + [(4.5, 18.4), (4.7, 19.8)], key=lambda p: math.hypot(p[0] - 0.6, p[1] - 17.6))
+    gather = {}
+    it = iter(front)
+    for g in H + X + B:
+        gather[id(g)] = next(it)
+    # 決闘: hearts and bones to the north of the aisle, crosses to the south, clouds above the crosses
+    north = sorted([(x, y) for y in (18.8, 20.2, 21.6, 23.0, 24.4) for x in (14.3, 15.6, 16.9)],
+                   key=lambda p: (p[1], abs(p[0] - 15.6)))
+    south = sorted([(x, y) for y in (13.4, 12.0, 10.6) for x in (14.3, 15.6, 16.9)],
+                   key=lambda p: (-p[1], abs(p[0] - 15.6)))
+    duel = {}
+    for g, p in zip(H + B, north):
+        duel[id(g)] = p
+        g.team = "N"
+    for g, p in zip(X, south):
+        duel[id(g)] = p
+        g.team = "S"
+    # the ring round the skeleton
+    ring = {}
+    for i, g in enumerate(H + X):
+        a = 2 * math.pi * i / len(H + X) + 0.3
+        ring[id(g)] = (SKEL[0] + 3.3 * math.cos(a), SKEL[1] + 0.3 + 3.9 * math.sin(a))
+    sk = [skeleton_pose(B, k % 2, 0.25 * (1 if k % 2 else -1)) for k in range(2)]
+    dance_beats = beats_in(42.84, 52.6)
+
+    def walk_keys(g, i, p_pop, p_gather, p_duel, p_push, p_heap, p_party, rot0, floating):
+        dz = 1.4 if floating else DZ_CLOTH + 0.05 * (i % 3)
+        r = lambda: float(rng.uniform(-30, 30))
+        K = [(19.70 + 0.04 * i, out(*p_pop, rot0, dz)), (20.90 + 0.04 * i, out(*p_gather, rot0 + r(), dz)),
+             (25.30 + 0.02 * i, out(*p_gather, rot0 + r(), dz)), (26.15, out(*p_duel, r(), dz)),
+             (30.22, out(*p_duel, r(), dz)), (32.90, out(*p_push, r(), dz)), (33.38, out(*p_push, r(), dz)),
+             (33.95, out(*p_heap, float(rng.uniform(-180, 180)), dz, hop=0.0 if floating else 2.0 + rng.uniform(0, 1.2))),
+             (41.30 + 0.03 * i, out(*p_heap, 0.0, dz))]
+        K[-1] = (K[-1][0], out(*p_heap, K[-2][1][2], dz))
+        K.append((42.60, p_party if isinstance(p_party, tuple) and len(p_party) > 2 else out(*p_party, r(), dz)))
+        return K
+
+    groups = ((H, 81, False), (X, 72, False), (C, 70, True), (B, 68, False))
+    for lst, n, floating in groups:
+        m = len(lst)
+        for k, g in enumerate(lst):
+            t_pop = t_wave(n) + 0.07 * (m - 1 - k)
+            rot0 = float(rng.uniform(-25, 25))
+            p_pop = pop[n][k]
+            if n == 70:            # the clouds hover over the crowd and the aisle instead of standing
+                p_gather = [(4.9, 23.4), (-4.4, 22.8)][k]
+                p_duel = [(11.2, 13.6), (20.0, 13.6)][k]
+                p_push, p_heap = p_duel, (p_duel[0] + [-1.0, 1.0][k], p_duel[1] + 3.0)
+                p_party = out(*[(13.2, 19.8), (18.0, 19.8)][k], [60.0, 120.0][k], 2.6)
+                dzc = [2.2, 2.4][k]
+                K = [(t_pop, None), (t_pop + 0.6, out(*p_pop, 90.0, 1.4, hop=0.6)),
+                     (19.70, out(*p_pop, 90.0, 1.4)), (20.90, out(*p_gather, 90.0, dzc)),
+                     (25.30, out(*p_gather, 95.0, dzc)), (26.15, out(*p_duel, 0.0, dzc + 0.6)),
+                     (33.38, out(*p_duel, 5.0, dzc + 0.6)), (33.95, out(*p_heap, 70.0 + 40 * k, dzc)),
+                     (41.30, out(*p_heap, 70.0 + 40 * k, dzc)), (42.60, p_party)]
+            else:
+                p_gather = gather[id(g)]
+                p_duel = duel[id(g)]
+                sgn = -1 if g.team == "N" else 1
+                p_push = (p_duel[0], p_duel[1] + 1.9 * sgn)
+                rr, aa = 2.4 * math.sqrt(rng.uniform(0, 1)), rng.uniform(0, 2 * math.pi)
+                p_heap = (SKEL[0] + rr * math.cos(aa), SKEL[1] + 1.2 * rr * math.sin(aa))
+                p_party = sk[0][B.index(g)] if n == 68 else ring[id(g)]
+                K = [(t_pop, None), (t_pop + 0.42, out(*p_pop, rot0))]
+                K += walk_keys(g, k + 3 * (n % 5), p_pop, p_gather, p_duel, p_push, p_heap, p_party, rot0, False)
+            if n == 68:            # the skeleton: swap poses on every beat
+                for i, b in enumerate(dance_beats):
+                    K.append((b, sk[i % 2][k]))
+                    K.append((b + 0.14, out(*sk[(i + 1) % 2][k][:4], hop=0.12)))
+            last = K[-1][1]
+            K.append((53.60 + 0.05 * k, last))
+            ox, oy, orot, odz = g.sleep
+            K.append((56.10 + 0.04 * k, out(ox, oy, orot, odz)))
+            K.append((g.t_ret, out(ox, oy, orot, odz)))
+            K.append((g.t_land, None))
+            g.keys = K
+            g.fx = party_fx
+    # 78's sparks: one peels up before midnight is over and snaps back when the lamp flickers on;
+    # then all three hop over to wake 69 and come home on "go"
+    sp = S.guests[78][0]
+    on69 = [(11.6, 35.2), (10.1, 35.5), (8.7, 35.3)]
+    for k, g in enumerate(sp):
+        hx, hy = g.home_xy
+        t_l = [9.64, 8.94, 8.31][k]
+        K = []
+        if k == 2:
+            K += [(6.50, None), (6.88, out(hx, hy, 8.0, 0.55)), (FLICKER[0] - 0.001, out(hx, hy, 8.0, 0.55)),
+                  (FLICKER[0], None)]
+        K += [(t_l, None), (t_l + 0.33, out(4.6, 31.2 + 0.9 * k, float(rng.uniform(-60, 60)))),
+              (t_l + 0.62, out(*on69[k], float(rng.uniform(-50, 50)), 0.0, hop=0.9)),
+              (13.14 + 0.06 * k, out(*on69[k], float(rng.uniform(-50, 50)), 0.0)), (13.14 + 0.06 * k + 0.45, None)]
+        g.keys = K
+        g.fx = spark_fx
+    # 73's arrow: up, turns to aim at 76, draws back, flies on "bullseye", quivers there, flies home
+    ar = S.guests[73][0][0]
+    hx, hy = ar.home_xy
+    aim = -ar.axis + 180.0 if math.cos(math.radians(ar.axis)) > 0 else -ar.axis
+    aim = ((aim + 180) % 360) - 180
+    ar.keys = [(13.68, None), (14.05, out(hx - 0.2, hy - 0.6, aim, 1.3, hop=0.6)), (14.40, out(hx - 0.2, hy - 0.6, aim, 1.3)),
+               (14.70, out(hx - 0.9, hy - 0.6, aim, 1.4)), (14.76, out(hx - 0.9, hy - 0.6, aim, 1.4)),
+               (HIT, out(26.1, 31.9, aim + 4, 0.45, hop=0.15)), (19.0, out(26.1, 31.9, aim + 4, 0.45)), (19.45, None)]
+    ar.fx = arrow_fx
+    S.all_guests = [g for lst, _ in S.guests.values() for g in lst]
+
+
+DANCE = [(23.55, 25.30, 0.30), (33.95, 35.50, 0.22), (42.84, 52.50, 0.32)]
+LUNGES = [(26.91, 0.5), (27.59, 0.5), (28.74, 1.5), (29.58, 0.6), (30.93, 0.35), (31.6, 0.35), (32.25, 0.35),
+          (32.93, 0.35)]
+
+
+def party_fx(t, g):
+    dz = drot = dy = 0.0
+    q = g.ph % 1
+    if t < g.t_ret:
+        if g.floating:
+            dz += 0.12 * math.sin(2 * math.pi * 0.5 * t + g.ph) * (t > 18.0)
+        skeleton = g.card.n == 68 and 42.6 <= t < 53.6
+        for a, b, amp in DANCE:
+            if a <= t < b and not g.floating and not skeleton:
+                beats = beats_in(a - 0.3, b) if amp > 0.25 else [x + h for x in beats_in(a - 0.3, b) for h in (0, 0.33)]
+                dz += sum(amp * bump(t, x + 0.04 * q, 0.07, 0.2) for x in beats)
+                drot += 12 * sum(bump(t, x + 0.04 * q, 0.07, 0.2) for x in beats) * (1 if q > 0.5 else -1)
+        if g.team and 26.2 <= t < 33.38:
+            sgn = -1 if g.team == "N" else 1
+            lunge = sum(a * bump(t, tb + 0.03 * q, 0.10, 0.32) for tb, a in LUNGES)
+            dy += sgn * lunge
+            dz += 0.15 * lunge
+        if t >= 56.2:              # asleep on the cloth: slow breathing (clouds drift a little)
+            dz += (0.04 if not g.floating else 0.18) * math.sin(2 * math.pi * 0.42 * t + g.ph)
+        # the alarm: everyone jumps awake, then hops about with the jolts
+        dz += 0.55 * bump(t, 66.62 + 0.03 * q, 0.07, 0.28)
+        dz += 0.35 * bump(t, 67.62 + 0.04 * q, 0.06, 0.24)
+        dz += 0.30 * bump(t, 68.90 + 0.05 * q, 0.06, 0.24)
+        drot += math.degrees(0.25 * bump(t, 66.62, 0.07, 0.28) * g.spin)
+    return dz, drot, 0.0, dy
+
+
+def spark_fx(t, g):
+    """On 69 the sparks jump on the beat while its theatre lights run."""
+    dz = sum(0.45 * bump(t, b + 0.05 * (g.ph % 1), 0.07, 0.22) for b in (10.89, 11.61, 12.33, 13.03))
+    return dz, 20 * dz * (1 if g.ph > 3 else -1), 0.0, 0.0
+
+
+def arrow_fx(t, g):
+    return 0.0, wobble(t, HIT, 14.0, 11.0, 3.5), 0.0, 0.0
+
+
+# ------------------------------------------------------------------ the cards waking
+def glow_state(n, t):
+    """glow, front, chase, phase, alt, twk for card n at t (see add_glow)."""
+    tw = t_wave(n)
+    awake = seg(t, tw, tw + 0.5) * (1 - seg(t, 54.5, 57.5))
+    g = max(0.18 * awake, 1.0 * bump(t, tw, 0.1, 0.9))
+    front, chase, phase, alt, twk = 1.1, 0.0, 0.0, 0.0, 0.0
+    if n == 78:
+        if t < FLICKER[0]:
+            g = 0.45 * seg(t, 6.40, 6.70)
+        elif t < FLICKER[1]:
+            g = 0.0
+        elif t < 7.80:
+            g = 0.35 * seg(t, FLICKER[1], 7.7)
+        else:
+            g = max(g, 1.2 * (1 - 0.8 * seg(t, 10.0, 11.5)))
+            front = 0.05 + 1.05 * seg(t, 7.80, 8.90, linear)
+    elif n == 69 and t >= 10.26:
+        g = max(g, (1.1 + 1.3 * bump(t, 13.14, 0.06, 0.6)) * (1 - 0.8 * seg(t, 13.6, 15.0)))
+        front = 1.1 * seg(t, 10.26, 11.6, linear)
+        chase = 0.7 * seg(t, 11.6, 11.9) * (1 - seg(t, 13.1, 13.3))
+        phase = (t - 11.6) * 1.4
+    elif n == 73 and t >= 13.36:
+        g = max(g, 1.0 * (1 - 0.8 * seg(t, 15.0, 16.0)))
+        front = 1.1 * seg(t, 13.36, 14.2, linear)
+    elif n == 76 and t >= HIT:
+        g = max(g, (1.0 + 0.8 * bump(t, HIT, 0.05, 0.5)) * (1 - 0.7 * seg(t, 18.0, 19.0)))
+        bs = beats_in(15.6, 18.4)
+        if bs and bs[0] <= t < 18.4:
+            alt = 1.0 if sum(1 for b in bs if b <= t) % 2 else -1.0
+        if 25.30 <= t < 33.4:                        # 決闘: the duel's poster
+            g = max(g, 1.2 if t < 26.2 else 0.6)
+            bs = beats_in(25.3, 33.4)
+            alt = 0.8 if sum(1 for b in bs if b <= t) % 2 else -0.8
+    elif n == 71 and 19.68 <= t < 26.0:
+        g = max(g, 1.1 * (1 - seg(t, 25.3, 26.0)))
+        front = 0.02 + 1.08 * seg(t, 20.25, 23.6, linear)
+    elif n == 77:
+        twk, phase = 0.85, t * 1.6
+        if 35.56 <= t < 38.62:
+            g = max(g, 1.8)
+        elif 38.62 <= t < 39.30:                     # looks the other way: every sparkle goes dark at once
+            g = 0.0
+        elif 39.30 <= t < 42.0:                      # the bubble has gone by
+            g = max(g, 1.3 * seg(t, 39.30, 39.42))
+        else:
+            g = max(g, 0.55 * awake)
+    elif n == 75 and 48.80 <= t < 53.5:
+        g = max(g, 1.3 * (1 - seg(t, 52.5, 53.5)))
+        front = 0.05 + 1.05 * seg(t, 48.92, 50.40, linear)
+        alt = -1.0 * (1 - seg(t, 50.5, 50.8))
+        chase, phase = 0.5 * seg(t, 50.7, 51.0), t * 1.2
+    elif n == 80 and 50.60 <= t < 53.0:
+        bs = beats_in(50.6, 53.0)
+        k = sum(1 for b in bs if b <= t)
+        g = max(g, (0.5 + 0.9 * max((bump(t, b, 0.04, 0.4) for b in bs), default=0)) * (1 - seg(t, 52.5, 53.0)))
+        alt = 1.0 if k % 2 else -1.0
+    elif n == 82 and 50.60 <= t < 55.5:
+        g = max(g, 1.0 * (1 - seg(t, 54.5, 55.5)))
+        twk, phase = 0.9, t * 1.2
+    elif n == 74 and 52.40 <= t < 56.0:
+        g = max(g, 1.0 * (1 - seg(t, 55.0, 56.0)))
+        alt, chase, phase = 1.0, 0.7, t * 0.9
+    elif n == 67:
+        twk, phase = 0.5, t * 0.6
+        g = max(g, 0.55 * seg(t, 30.0, 31.0) * (1 - seg(t, 54.5, 57.5)))
+    elif n == 79 and 48.80 <= t < 52.5:
+        g = max(g, 0.6)
+    # the peak of the party: every card glows
+    g = max(g, 0.55 * seg(t, 50.6, 50.9) * (1 - seg(t, 52.3, 53.2)))
+    if t >= 58.0:
+        g = 0.0
+    return dict(glow=g, front=front, chase=chase, phase=phase, alt=alt, twk=twk)
 
 
 def lasso_shape(S, t, K, bc):
@@ -857,6 +1393,8 @@ def apply(S, t, step):
         if dz:
             M = Matrix.Translation((0, 0, dz)) @ M @ Matrix.Rotation(tx, 4, 'X') @ Matrix.Rotation(ty, 4, 'Y')
         c.ob.matrix_world = M
+        for k_, v_ in glow_state(n, t).items():
+            c.ob[k_] = float(v_)
     # ---- the clock
     S.clock_hands(clock_minutes(t))
     ringing = RING[0] <= t < RING[1]
@@ -868,30 +1406,45 @@ def apply(S, t, step):
     rng = np.random.default_rng(k)
     jit = rng.normal(0, 0.06, 2) if ringing else np.zeros(2)
     hop = 0.35 * bump(t, 66.58, 0.04, 0.2) + (0.25 * shake_amount(t) if ringing else 0.0)
+    hop += 0.18 * bump(t, MIDNIGHT, 0.04, 0.2)        # twelve: one small ding
     S.clock.location = (CLOCK[0] + jit[0], CLOCK[1], KNIT_TOP + hop + abs(jit[1]) * 0.5)
     S.clock.rotation_euler = (0, math.radians(3.0 * wob), 0)
     # ---- the guests
     for n, (lst, floating) in S.guests.items():
         for g in lst:
-            g.pose(t, step, floating)
+            g.pose(t, step)
         S.cards[n].ob["lift"] = float(sum(1 for g in lst if not g.home(t)))
     # ---- the dreamer and the charm
     pose_bubble(S, t, step)
     pose_charm(S, t, step)
-    # ---- light: moonlit night, then the sun comes in from the window and sweeps the table
-    dawn = seg(t, 69.6, 70.4)
+    # ---- light: the desk lamp until midnight; moonlight all night; the sky pales before dawn;
+    #      the sun comes over the trees only after the bubble is home and floods the table
+    S.lamp.data.energy = LAMP_E if lamp_on(t) else 0.0
+    dawn = seg(t, SUNRISE, SUNRISE + 0.35)
     S.dawn.data.energy = 4.6 * dawn
-    S.set_dawn_edge(float(track(t, DAWN_EDGE, lambda x: x)))
-    morning = seg(t, 77.1, 78.2)
+    S.set_dawn_edge(52.0 - 66.0 * seg(t, SUNRISE, SUNRISE + 1.25, linear))
+    morning = seg(t, SUNRISE + 0.10, SUNRISE + 1.40)
     S.moon.data.energy = 0.85 * (1 - 0.6 * morning)
-    S.fill.data.energy = 2000 + 3000 * morning
-    S.fill.data.color = tuple(np.array((0.55, 0.62, 1.0)) * (1 - morning) + np.array((1.0, 0.86, 0.74)) * morning)
-    pre = seg(t, 59.0, 70.0)
-    S.rim.data.energy = 2600 + 6000 * pre
-    S.rim.data.color = tuple(np.array((0.6, 0.65, 1.0)) * (1 - pre) + np.array((1.0, 0.62, 0.35)) * pre)
-    S.wall_glow.default_value = 0.85 + 0.25 * pre + 0.3 * morning
-    tint = np.array((0.62, 0.62, 1.0)) * (1 - pre) + np.array((1.0, 1.0, 1.0)) * pre
+    pre = seg(t, 57.0, 77.3, linear)            # the sky before sunrise: lavender, then pink
+    S.fill.data.energy = 2000 + 1500 * seg(t, 60.0, 77.3, linear) + 3000 * morning
+    fill_c = np.array((0.55, 0.62, 1.0)) * (1 - pre) + np.array((0.80, 0.70, 0.95)) * pre
+    S.fill.data.color = tuple(fill_c * (1 - morning) + np.array((1.0, 0.86, 0.74)) * morning)
+    rim_c = np.array((0.6, 0.65, 1.0)) * (1 - pre) + np.array((0.86, 0.70, 0.95)) * pre
+    S.rim.data.energy = 2600 + 1200 * pre + 4800 * morning
+    S.rim.data.color = tuple(rim_c * (1 - morning) + np.array((1.0, 0.62, 0.35)) * morning)
+    # the plate is a sunrise; at night most of its red is taken out, before dawn it comes back as pink
+    night_tint, pink = np.array((0.08, 0.16, 0.75)), np.array((0.62, 0.36, 0.66))
+    tint = night_tint * (1 - pre) + pink * pre
+    sun_up = seg(t, SUNRISE, SUNRISE + 0.8)
+    tint = tint * (1 - sun_up) + np.ones(3) * sun_up
     S.wall_tint.default_value = (*tint, 1.0)
+    S.wall_glow.default_value = (1.6 - 0.3 * pre) * (1 - sun_up) + 1.25 * sun_up
+    if t < SUNRISE:          # the moon in the upper right pane, setting as the night ends
+        S.set_disc(1045.0, 290.0 + 60.0 * seg(t, 55.0, 59.0), 20.0, (0.75, 0.82, 1.0),
+                   5.0 * (1 - seg(t, 56.5, 59.0)))
+    else:                    # the sun rises behind the trees in the lower left pane
+        rise = seg(t, SUNRISE, SUNRISE + 0.9, ease_out)
+        S.set_disc(942.0, 590.0 - 105.0 * rise, 30.0, (1.0, 0.86, 0.62), 9.0 * seg(t, SUNRISE, SUNRISE + 0.3))
     # ---- camera
     eye, tgt, focus, fstop = cam_state(S, t)
     S.look(eye, tgt, focus=focus, fstop=fstop)
@@ -900,10 +1453,11 @@ def apply(S, t, step):
 def pose_bubble(S, t, step):
     c67 = S.cards[67]
     wink = WINK <= t < WINK + 0.45
-    away = t < LAND
+    away = LEAVE < t < LAND
     c67.ob["lift"] = 1.0 if (away or wink) else 0.0
     s = S.bubble
-    S.bubble_glow.default_value = 0.9 * (1 - seg(t, 76.6, LAND)) + 0.5 * bump(t, WINK, 0.1, 0.3)
+    S.bubble_glow.default_value = (0.9 * seg(t, LEAVE, 36.8) * (1 - seg(t, 76.6, LAND))
+                                   + 0.5 * bump(t, WINK, 0.1, 0.3))
     s.show(away or wink)
     if not (away or wink):
         return
@@ -971,7 +1525,63 @@ def cam_state(S, t):
     near = (14.5, 4.5)
     win_eye = WINDOW_SPOT + np.array([-0.5, -8.7, -1.1])
     clock_t = np.array([CLOCK[0], CLOCK[1], KNIT_TOP + S.clock_cz])
+
+    def E(eye, tgt):
+        return np.concatenate([np.asarray(eye, float), np.asarray(tgt, float)])
+
+    def clock_shot(a, b):
+        return [(a, E(clock_t + np.array([0.5, -18.5, 2.8]), clock_t + np.array([0, 0, 0.9]))),
+                (b, E(clock_t + np.array([0.3, -16.2, 2.4]), clock_t + np.array([0, 0, 0.9])))]
+    bub = lambda: bubble_state(S, t)[0]
     shots = [  # (start, end, keys, focus, fstop)
+        # the table under the desk lamp
+        (0.00, 4.37, [(0.00, E((13.0, -48.0, 38.0), (13.5, 26.0, 4.0))), (4.37, E((13.5, -44.0, 35.0), (13.5, 26.0, 4.0)))],
+         lambda: np.array([14.0, 14.0, 0.3]), 8.0),
+        # the clock ticks to twelve; the lamp goes off
+        (4.37, 6.36, clock_shot(4.37, 6.36), lambda: clock_t + np.array([0, -1.0, 0]), 4.0),
+        # 78 wakes, its sparks hop to 69, 69's lights run, "go"
+        (6.36, 13.36, [(6.36, E((3.2, 19.5, 11.8), (2.0, 31.8, 0.3))), (8.90, E((3.9, 18.8, 12.2), (3.8, 32.0, 0.3))),
+                       (10.30, E((6.8, 18.2, 13.0), (7.2, 32.2, 0.3))), (13.36, E((8.4, 18.6, 12.6), (8.9, 32.2, 0.3)))],
+         None, 5.6),
+        # 73's arrow, aimed at 76
+        (13.36, 15.60, [(13.36, E((24.4, 15.2, 13.2), (24.6, 32.3, 0.3))), (15.60, E((25.8, 14.6, 13.6), (26.4, 32.3, 0.3)))],
+         None, 6.3),
+        # the wake runs across the table: crane up and back to see all of it
+        (15.60, 19.68, [(15.60, E((25.8, 14.6, 13.6), (26.4, 32.3, 0.3))), (17.00, E((15.5, -24.0, 30.0), (15.5, 16.5, 0.0))),
+                        (19.68, E((15.0, -25.5, 30.5), (15.0, 16.0, 0.0)))], None, 8.0),
+        # everyone in front of 71 reading the headline
+        (19.68, 25.30, [(19.68, E((9.6, 3.0, 10.6), (1.4, 18.2, 0.4))), (25.30, E((8.8, 4.4, 9.6), (1.2, 18.8, 0.4)))],
+         lambda: np.array([1.4, 16.4, 0.4]), 5.6),
+        # 決闘
+        (25.30, 26.20, [(25.30, E((30.6, 21.6, 10.6), (30.6, 31.9, 0.3))), (26.20, E((30.6, 22.6, 9.9), (30.6, 31.9, 0.3)))],
+         None, 5.6),
+        (26.20, 33.38, [(26.20, E((15.6, -6.0, 8.2), (15.6, 16.0, 0.6))), (33.38, E((15.6, -0.5, 6.9), (15.6, 16.0, 0.6)))],
+         lambda: np.array([15.6, 14.6, 0.4]), 7.0),
+        # the heap
+        (33.38, 35.56, [(33.38, E((15.6, 3.2, 15.6), (15.6, 15.6, 0.2))), (35.56, E((15.6, 4.0, 15.0), (15.6, 15.8, 0.2)))],
+         None, 6.3),
+        # 67's bubble lifts off
+        (35.56, 38.20, [(35.56, E((10.4, -10.5, 7.0), (10.4, 1.6, 1.0))), (37.50, E((10.8, -10.0, 7.4), (11.0, 1.8, 1.8))),
+                        (38.20, E((12.0, -9.6, 7.8), (14.0, 2.4, 2.2)))], bub, 4.5),
+        # past 77, whose sparkles look the other way
+        (38.20, 40.00, [(38.20, E((29.6, -3.0, 11.0), (29.6, 9.4, 0.8))), (40.00, E((29.4, -2.2, 11.4), (29.2, 10.4, 1.4)))],
+         lambda: np.array([29.8, 10.2, 0.6]), 5.6),
+        # over the far rows to the window
+        (40.00, 42.84, [(40.00, E((19.0, 12.0, 11.5), (17.5, 47.5, 8.0))), (42.84, E((17.6, 22.0, 10.5), (16.6, 47.5, 8.0)))],
+         bub, 4.5),
+        # the skeleton dance
+        (42.84, 48.80, [(42.84, E((15.6, 5.2, 13.4), (15.6, 16.3, 0.2))), (48.80, E((14.0, 6.6, 12.6), (15.6, 16.5, 0.2)))],
+         lambda: np.array([15.6, 16.2, 0.3]), 6.3),
+        # the whole table lit up: HELLOWEEN, 80's zigzags, 82's dots
+        (48.80, 50.60, [(48.80, E((0.6, 1.2, 9.6), (0.4, 11.4, 0.3))), (50.60, E((0.9, 2.2, 9.0), (0.4, 11.6, 0.3)))],
+         None, 5.6),
+        (50.60, 52.50, [(50.60, E((15.0, -26.0, 26.0), (15.0, 12.5, 0.0))), (52.50, E((15.0, -23.5, 23.5), (15.0, 13.0, 0.0)))],
+         None, 8.0),
+        # 74's lake glimmers; the party winds down
+        (52.50, 55.40, [(52.50, E((2.4, -12.5, 8.4), (0.3, 0.2, 0.3))), (55.40, E((1.6, -11.4, 7.8), (0.3, -0.2, 0.3)))],
+         None, 5.6),
+        # the night spins by on the clock
+        (55.40, 59.00, clock_shot(55.40, 59.00), lambda: clock_t + np.array([0, -1.0, 0]), 4.0),
         (59.00, 61.40, [(59.00, np.concatenate([win_eye, WINDOW_SPOT])),
                         (61.40, np.concatenate([win_eye + np.array([0.2, 1.4, 0.2]), WINDOW_SPOT]))],
          lambda: WINDOW_SPOT, 4.0),
@@ -987,7 +1597,12 @@ def cam_state(S, t):
                         (74.95, np.concatenate([[15.0, -18.6, 15.6], [15.0, 2.8, 1.0]])),
                         (77.40, np.concatenate([[14.8, -17.0, 14.2], [14.8, 2.2, 1.0]]))],
          lambda: np.array([12.8, 2.2, 0.8]), 7.0),
-        (77.40, 80.01, [(77.40, np.concatenate([[14.8, -17.0, 14.2], [14.8, 2.2, 1.0]])),
+        # the bubble is home: only now does the sun come over the trees
+        (77.40, 78.30, [(77.40, np.concatenate([win_eye + np.array([0.6, -1.5, 0.4]), WINDOW_SPOT + np.array([0.6, 0, 0.4])])),
+                        (78.30, np.concatenate([win_eye + np.array([0.6, -0.6, 0.3]), WINDOW_SPOT + np.array([0.6, 0, 0.3])]))],
+         lambda: WINDOW_SPOT + np.array([0, 14.0, 0]), 4.0),
+        # and the light comes across the table onto 67
+        (78.30, 80.01, [(78.30, np.concatenate([[14.8, -17.0, 14.2], [14.8, 2.2, 1.0]])),
                         (80.00, np.concatenate([[15.0, -21.0, 23.0], [15.0, 6.0, 0.3]]))],
          lambda: np.array([13.0, 1.5, 0.3]), 8.0),
     ]

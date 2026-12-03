@@ -345,7 +345,59 @@ def card81():      # the black hearts with white rims
     guests(81, hearts, im, hsv, None, "heart")
 
 
+def capsule_ids(im, hsv, lines, paint, width, grow=9):
+    """ids for strokes given as hand-picked polylines: the painted pixels within `width` of each line.
+    Element 0 returns first, so it carries the highest id."""
+    H, W = hsv.shape[:2]
+    ids = np.zeros((H, W), np.uint8)
+    m = len(lines)
+    for k, P in enumerate(lines):
+        reg = np.zeros((H, W), np.uint8)
+        cv2.polylines(reg, [np.array(P, np.int32)], False, 1, width)
+        reg = cv2.dilate((reg > 0) & paint, np.ones((grow, grow), np.uint8))
+        ids[(reg > 0) & (ids == 0)] = m - k
+    return ids
+
+
+def card78():      # three of the orange "!" dashes: the sparks that wake the table
+    im, hsv = load(78)
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    paint = red_mask(hsv, 70, 90) | ((h >= 4) & (h <= 26) & (s > 80) & (v > 120))
+    sparks = [[(903, 68), (874, 126), (845, 184)], [(950, 166), (950, 253), (950, 340)],
+              [(938, 478), (935, 542), (931, 606)]]
+    ids = capsule_ids(im, hsv, sparks, paint, 40)
+    # the orange dashes beside them stay; take them out of the inpaint source too, so the gap fills
+    # with frame white and photo grey instead of orange
+    near = cv2.dilate((ids > 0).astype(np.uint8), np.ones((61, 61), np.uint8)) > 0
+    bg = paint_out(im, ((ids > 0) | (near & paint)).astype(np.uint8), radius=9)
+    clean = im.copy()
+    clean[ids > 0] = bg[ids > 0]
+
+    def draw(c):
+        for P in sparks:
+            cv2.polylines(c, [np.array(P, np.int32)], False, (0, 255, 255), 3)
+    save(78, im, clean, ids, {"size": [im.shape[1], im.shape[0]], "kind": "strokes",
+                             "guests": [{"strokes": [P]} for P in sparks]}, draw)
+
+
+def card73():      # the little white arrow "↖" by 装傻ing
+    im, hsv = load(73)
+    paint = (hsv[..., 2] > 150) & (hsv[..., 1] < 70)
+    arrow = [[(1035, 372), (1000, 365), (1000, 400)], [(1004, 372), (1050, 412)]]
+    ids = capsule_ids(im, hsv, [[(1035, 372), (1000, 365), (1000, 400), (1004, 372), (1050, 412)]],
+                      paint, 34, grow=11)
+    clean = paint_out(im, ids, radius=9)
+
+    def draw(c):
+        for P in arrow:
+            cv2.polylines(c, [np.array(P, np.int32)], False, (0, 255, 255), 2)
+    save(73, im, clean, ids, {"size": [im.shape[1], im.shape[0]], "kind": "strokes",
+                             "guests": [{"strokes": arrow}]}, draw)
+
+
 if __name__ == "__main__":
+    card78()
+    card73()
     card74()
     card67()
     card79()
