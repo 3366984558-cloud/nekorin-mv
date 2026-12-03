@@ -113,7 +113,7 @@ def card74():
 
 
 # ------------------------------------------------------------------ 67: the bubbles ("做梦")
-LIFT_ORDER = [2, 0, 3, 1]      # top small one first, the big one in front of her finger last
+LIFT_ORDER = [1]               # the story: only the big bubble (in front of her finger) leaves
 
 
 def card67():
@@ -129,6 +129,9 @@ def card67():
     ids = np.zeros(im.shape[:2], np.uint8)
     yy, xx = np.mgrid[0:wh.shape[0], 0:wh.shape[1]]
     for k, (cx, cy, r) in enumerate(guesses):
+        if k not in LIFT_ORDER:
+            rings.append([cx, cy, r])
+            continue
         d = np.hypot(xx - cx, yy - cy)
         m = wh & (d < 1.25 * r + 6) & ~keep_out
         m = cv2.dilate(m.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0
@@ -235,9 +238,120 @@ def card80():
     save(80, im, im.copy(), ids, {"size": [im.shape[1], im.shape[0]], "cracks": starts}, draw)
 
 
+# ------------------------------------------------------------------ the party guests (story sample)
+def blob_outline(mask, cx, cy, win):
+    """Closed outline (card pixels) of the painted blob nearest (cx, cy) inside a window."""
+    x0, y0 = max(0, int(cx - win)), max(0, int(cy - win))
+    sub = mask[y0:int(cy + win), x0:int(cx + win)].astype(np.uint8)
+    sub = cv2.morphologyEx(sub, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    cs, _ = cv2.findContours(sub, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    best = min(cs, key=lambda c: -cv2.contourArea(c) / (1 + np.hypot(*(c[:, 0].mean(0) + (x0, y0) - (cx, cy))) / win))
+    P = best[:, 0].astype(float) + (x0, y0)
+    P = P[:: max(1, len(P) // 90)]
+    return P
+
+
+def guests(n, specs, im, hsv, mask_fn, kind):
+    """Elements that leave card n for the night: outlines or strokes, ids in landing order
+    (element 0 lands first, so it carries the highest id), and the card with them painted out."""
+    H, W = hsv.shape[:2]
+    ids = np.zeros((H, W), np.uint8)
+    out = []
+    m = len(specs)
+    for k, sp in enumerate(specs):
+        reg = np.zeros((H, W), np.uint8)
+        if kind == "blob":
+            P = blob_outline(mask_fn(hsv), sp[0], sp[1], sp[2])
+            cv2.fillPoly(reg, [P.astype(np.int32)], 1)
+            reg = cv2.dilate(reg, np.ones((15, 15), np.uint8))
+            out.append({"outline": P.tolist()})
+        elif kind == "x":
+            cx, cy, a = sp
+            cv2.circle(reg, (int(cx), int(cy)), int(a * 1.35), 1, -1)
+            reg = reg & cv2.dilate(mask_fn(hsv).astype(np.uint8), np.ones((13, 13), np.uint8))
+            out.append({"strokes": [[[cx - a, cy - a], [cx + a, cy + a]], [[cx + a, cy - a], [cx - a, cy + a]]]})
+        elif kind == "heart":
+            cx, cy, w, h = sp
+            cv2.ellipse(reg, (int(cx), int(cy)), (int(w * 0.62), int(h * 0.62)), 0, 0, 360, 1, -1)
+            out.append({"heart": [cx, cy, w, h]})
+        ids[(reg > 0) & (ids == 0)] = m - k
+    clean = paint_out(im, ids, radius=13)
+
+    def draw(c):
+        for e in out:
+            if "outline" in e:
+                cv2.polylines(c, [np.array(e["outline"], np.int32)], True, (0, 255, 255), 3)
+            if "strokes" in e:
+                for a_, b_ in e["strokes"]:
+                    cv2.line(c, tuple(map(int, a_)), tuple(map(int, b_)), (0, 255, 255), 3)
+            if "heart" in e:
+                cx, cy, w, h = e["heart"]
+                cv2.polylines(c, [heart_curve(cx, cy, w, h).astype(np.int32)], True, (0, 255, 255), 3)
+    save(n, im, clean, ids, {"size": [W, H], "kind": kind, "guests": out}, draw)
+
+
+def card68():      # bone-white bones around the frame (the bone pyjamas and the skeleton dance)
+    im, hsv = load(68)
+    bones = [(739, 103, 62), (895, 139, 62), (971, 140, 62), (998, 263, 64), (1002, 412, 82),
+             (977, 1087, 62), (790, 1222, 85), (615, 1317, 118), (297, 1374, 82)]
+    guests(68, bones, im, hsv, lambda h: (h[..., 2] > 135) & (h[..., 1] < 45), "blob")
+
+
+def card70():      # the two clouds in her painted blue sky; their black outlines stay behind
+    im, hsv = load(70)
+    H, W = hsv.shape[:2]
+    white = ((hsv[..., 2] > 150) & (hsv[..., 1] < 80)).astype(np.uint8)
+    blue = ((hsv[..., 0] > 95) & (hsv[..., 0] < 125) & (hsv[..., 1] > 90)).astype(np.uint8)
+    out, ids = [], np.zeros((H, W), np.uint8)
+    boxes = [(355, 25, 975, 235), (0, 0, 255, 128)]
+    for k, (x0, y0, x1, y1) in enumerate(boxes):
+        m = np.zeros((H, W), np.uint8)
+        m[y0:y1, x0:x1] = white[y0:y1, x0:x1]
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((45, 45), np.uint8))
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        c = max(cs, key=cv2.contourArea)
+        P = c[:, 0].astype(float)
+        out.append({"outline": P[:: max(1, len(P) // 110)].tolist()})
+        reg = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(reg, [c], 1)
+        reg = cv2.erode(reg, np.ones((5, 5), np.uint8))
+        ids[(reg > 0) & (ids == 0)] = len(boxes) - k
+    # refill with her own sky: median blue plus the brush texture of a clear patch of sky
+    patch = im[250:340, 60:330].astype(np.float32)
+    detail = patch - cv2.GaussianBlur(patch, (0, 0), 5)
+    tile = np.tile(detail, (int(np.ceil(H / patch.shape[0])) + 1, int(np.ceil(W / patch.shape[1])) + 1, 1))[:H, :W]
+    sky = np.median(patch.reshape(-1, 3), 0)
+    fill = np.clip(sky + tile, 0, 255).astype(np.uint8)
+    clean = im.copy()
+    clean[ids > 0] = fill[ids > 0]
+
+    def draw(c):
+        for e in out:
+            cv2.polylines(c, [np.array(e["outline"], np.int32)], True, (0, 255, 255), 3)
+    save(70, im, clean, ids, {"size": [W, H], "kind": "blob", "guests": out}, draw)
+
+
+def card72():      # the red crosses down both sides
+    im, hsv = load(72)
+    xs = [(887, 462, 44), (880, 563, 44), (880, 862, 44), (893, 1045, 44), (72, 893, 40), (70, 985, 38),
+          (115, 1352, 72)]
+    guests(72, xs, im, hsv, lambda h: red_mask(h, 60, 80) | (h[..., 2] < 70), "x")
+
+
+def card81():      # the black hearts with white rims
+    im, hsv = load(81)
+    hearts = [(1195, 112, 215, 190), (215, 205, 130, 115), (1110, 510, 120, 110), (95, 705, 130, 105)]
+    guests(81, hearts, im, hsv, None, "heart")
+
+
 if __name__ == "__main__":
     card74()
     card67()
     card79()
     card80()
+    card68()
+    card70()
+    card72()
+    card81()
     print("wrote", sorted(os.listdir(OUT)))

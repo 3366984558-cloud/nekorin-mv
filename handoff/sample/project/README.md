@@ -30,8 +30,8 @@ python3 handoff/sample/project/make_sample.py --frames handoff/sample/project/fr
 
 | 文件 | 管什么 |
 |---|---|
-| `scene.py` | 布景（桌布、16 张卡、台灯、远景墙、相机）和四段动作：`pose74` 山和湖、`pose67` 泡泡、`pose80` 裂纹、`pose79` 蝴蝶结和护身符；`cam_state` 机位；`ONES` 是一拍一帧的几段 |
-| `prep/prep_strokes.py` | 从原 JPG 读出她画的笔画：中心线（`prep/out/<n>.json`）、擦掉那一笔的版本（`<n>_clean.png`）、每一笔归属（`<n>_ids.png`，卡上的 `lift` 属性到了第 k 笔就换成擦掉的版本）；`check_<n>.jpg` 是对照图 |
+| `scene.py` | 布景（桌布、16 张卡、毛线闹钟、窗、月光和晨光、相机）和《天亮之前》最后 21 秒的动作：`Guest`（出门睡觉、跳回家变回颜料）、`pose_bubble`（67 的泡泡）、`pose_charm`（79 的蝴蝶结套索）、`DAWN_EDGE`（阳光边界扫过桌布的时间表）、`cam_state` 机位；`ONES` 是一拍一帧的几段 |
+| `prep/prep_strokes.py` | 从原 JPG 读出她画的东西：轮廓或笔画（`prep/out/<n>.json`）、擦掉那几笔的版本（`<n>_clean.png`）、每一笔归属（`<n>_ids.png`，卡上的 `lift` 属性是还在外面的个数，回家一个就复原一个）；`check_<n>.jpg` 是对照图 |
 | `yarnkit.py` | 针织、三股捻线、扫管成网格、绒毛（沿用上一版工程的同名模块） |
 | `looks.py` | 毛线、绒毛、针织、照片材质（同上） |
 | `make_sample.py` | 帧 → MP4：定格补帧、WAV 同区间、SRT 平移后用 libass 烧进画面 |
@@ -42,4 +42,4 @@ python3 handoff/sample/project/make_sample.py --frames handoff/sample/project/fr
 
 - `taki/photos/*.jpg`：十六张卡面原片
 - `taki/sound/venus-80s.wav`、`taki/sound/venus-zh.srt`：声音与字幕
-- `handoff/assets/A01-knit-room-dawn.png`：结尾的远景墙（本机 Codex 生图，提示词在同名 .md）
+- `handoff/assets/A01-knit-room-dawn.png`：窗和晨光小屋（本机 Codex 生图，提示词在同名 .md）
