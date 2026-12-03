@@ -113,7 +113,8 @@ def card74():
 
 
 # ------------------------------------------------------------------ 67: the bubbles ("做梦")
-LIFT_ORDER = [1]               # the story: only the big bubble (in front of her finger) leaves
+LIFT_ORDER = [1, 0]            # the big bubble (in front of her finger) leaves first; the small one on the
+                               # left goes later, to be the skeleton's head, and is home again first
 
 
 def card67():

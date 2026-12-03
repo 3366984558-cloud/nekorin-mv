@@ -17,8 +17,9 @@ before the sun comes up.
                                    lunge on "side", shove, and on "take" tumble into one heap.
   35.56-42.84  "你想走吗？"        67's big bubble lifts off and drifts away toward the window; 77's
                                    sparkles go dark as it passes ("有些事我也可以当没看见").
-  42.84-52.50  chorus             68's bones make a skeleton and dance; 75's HELLOWEEN lights letter by
-                                   letter, 80's zigzags flash, 82's dots twinkle.
+  42.84-52.50  chorus             68's bones make a skeleton, 67's small bubble flies in as its head, and
+                                   it dances; 75's HELLOWEEN lights letter by letter, 80's zigzags flash,
+                                   82's dots twinkle.
   52.50-59.00  "……正中我心" / gap  74's lake glimmers; everyone lies down beside their cards; the clock
                                    spins through the night to 5:57.
   59.00-61.40  "湖面映着群山"     67's big bubble, the dreamer, hovers at the window: the sky is turning pink.
@@ -551,6 +552,7 @@ class Guest:
         self.fx = None                   # t, guest -> (dz, rot, dx, dy) on top of the keys
         self.t_ret = self.t_land = 1e9   # the dawn hop home (set by the plan)
         self.team = ""
+        self.world = False               # strands parented to the card (False) or in world space (True)
 
     def _v(self, s):
         if s is None:
@@ -611,6 +613,9 @@ class Guest:
             P = rot_z(Q, self.c, th) + off
             P[:, 2] += dz + arc + ddz
             P = P + hand_jitter(step, len(P), 0.004, int(self.ph * 100))
+            if self.world:                       # card-rest coordinates -> world
+                M = np.array(self.card.base)
+                P = P @ M[:3, :3].T + M[:3, 3]
             s.set(P, closed=closed)
 
 
@@ -843,6 +848,13 @@ class Set:
                 g.t_land = g.t_ret + 0.42
                 lst.append(g)
             self.guests[n] = (lst, floating)
+        # 67's small bubble: the skeleton's head for the dance; sleeps above the bones, home on "shake"
+        c = self.cards[67]
+        d = json.load(open(os.path.join(PREP, "67.json")))
+        self.noggin = self._guest(c, 67, 9, {"ring": d["rings"][0]}, False, ry=0.08, grow=1.3)
+        self.noggin.r = d["rings"][0][2] * c.s * 1.3
+        self.noggin.sleep = (5.6, 15.2, 0.0, DZ_CLOTH)
+        self.noggin.t_ret, self.noggin.t_land = 72.30, 72.72
 
     # -- 78's three "!" sparks and 73's little arrow: the messengers that wake the table
     def _messengers(self):
@@ -885,6 +897,14 @@ class Set:
                 homes.append((Hp, False))
                 strands.append(Strand(f"g{n}_{k}_{j}", 40, ry, color or red, max(L, 1.0), parent=c.ob,
                                       preview=pv, seed=seed + j, fuzz_per_cm=130))
+        elif "ring" in e:                  # a drawn bubble: one round strand
+            cx, cy, r = e["ring"]
+            a = np.linspace(0, 2 * math.pi, 72, endpoint=False)
+            Hp = c.localv(np.stack([cx + r * np.cos(a), cy + r * np.sin(a)], 1), ry)
+            L = yk.arclen(np.concatenate([Hp, Hp[:1]]))[-1]
+            homes.append((Hp, True))
+            strands.append(Strand(f"g{n}_{k}_0", max(60, int(L * 45)), ry, color or (0.92, 0.93, 0.95), L,
+                                  parent=None, preview=pv, seed=seed, twist=2.8))
         elif "heart" in e:
             cx, cy, w, h = e["heart"]
             sp = np.concatenate([heart_px(cx, cy + 4, w * s_ * 0.8, h * s_ * 0.8, 60)
@@ -898,7 +918,9 @@ class Set:
                 homes.append((Hp, closed))
                 strands.append(Strand(f"g{n}_{k}_{j}", max(80, int(L * 40)), ry_, col, L, parent=c.ob,
                                       preview=pv, seed=seed + j, fuzz_per_cm=130))
-        return Guest(c, homes, strands, seed, floating=floating, grow=grow)
+        g = Guest(c, homes, strands, seed, floating=floating, grow=grow)
+        g.world = "ring" in e            # its strands live in world space, not on the card
+        return g
 
     # -- the dreamer: 67's big bubble, out at the window
     def _bubble(self):
@@ -1093,6 +1115,13 @@ def out(x, y, rot=0.0, dz=DZ_CLOTH, hop=None):
     return (x, y, rot, dz) if hop is None else (x, y, rot, dz, hop)
 
 
+def skeleton_head(bones, which, sway, r):
+    """Where the skeleton's borrowed head (67's small bubble, radius r) sits above its neck."""
+    spine = max(b.length for b in bones) * 0.9
+    lean = (-0.18 if which == 0 else 0.18)
+    return SKEL[0] + sway + lean, SKEL[1] + spine / 2 + 0.25 + r + 0.12
+
+
 def skeleton_pose(bones, which, sway):
     """Nine bones as a little dancing skeleton lying on the cloth, head toward the window (+y).
     which 0 / 1: the two poses it swaps between on the beat.  Returns one out() per bone."""
@@ -1243,7 +1272,23 @@ def choreograph(S):
                (14.70, out(hx - 0.9, hy - 0.6, aim, 1.4)), (14.76, out(hx - 0.9, hy - 0.6, aim, 1.4)),
                (HIT, out(26.1, 31.9, aim + 4, 0.45, hop=0.15)), (19.0, out(26.1, 31.9, aim + 4, 0.45)), (19.45, None)]
     ar.fx = arrow_fx
-    S.all_guests = [g for lst, _ in S.guests.values() for g in lst]
+    # 67's small bubble: slips off while everyone watches the big one at the window, waits below the
+    # dance floor, and on the second beat of the dance flies in and lands on the skeleton's neck as its head
+    hd = S.noggin
+    heads = [skeleton_head(B, k % 2, 0.25 * (1 if k % 2 else -1), hd.r) for k in range(2)]
+    b0, b1 = dance_beats[0], dance_beats[1]
+    K = [(41.40, None), (41.85, out(12.2, 8.6, 0.0)), (b0 + 0.08, out(12.4, 8.8, 0.0)),
+         (b1, out(*heads[1], 0.0, DZ_CLOTH + 0.04, hop=2.4))]
+    for i, b in enumerate(dance_beats[1:], start=1):
+        K.append((b, out(*heads[i % 2], 0.0, DZ_CLOTH + 0.04)))
+        K.append((b + 0.14, out(*heads[(i + 1) % 2], 0.0, DZ_CLOTH + 0.04, hop=0.12)))
+    K.append((53.60, K[-1][1]))
+    K.append((56.10, out(*hd.sleep)))
+    K.append((hd.t_ret, out(*hd.sleep)))
+    K.append((hd.t_land, None))
+    hd.keys = K
+    hd.fx = party_fx
+    S.all_guests = [g for lst, _ in S.guests.values() for g in lst] + [hd]
 
 
 DANCE = [(23.55, 25.30, 0.30), (33.95, 35.50, 0.22), (42.84, 52.50, 0.32)]
@@ -1257,7 +1302,7 @@ def party_fx(t, g):
     if t < g.t_ret:
         if g.floating:
             dz += 0.12 * math.sin(2 * math.pi * 0.5 * t + g.ph) * (t > 18.0)
-        skeleton = g.card.n == 68 and 42.6 <= t < 53.6
+        skeleton = g.card.n in (68, 67) and 42.6 <= t < 53.6     # the bones and their bubble head
         for a, b, amp in DANCE:
             if a <= t < b and not g.floating and not skeleton:
                 beats = beats_in(a - 0.3, b) if amp > 0.25 else [x + h for x in beats_in(a - 0.3, b) for h in (0, 0.33)]
@@ -1454,7 +1499,8 @@ def pose_bubble(S, t, step):
     c67 = S.cards[67]
     wink = WINK <= t < WINK + 0.45
     away = LEAVE < t < LAND
-    c67.ob["lift"] = 1.0 if (away or wink) else 0.0
+    S.noggin.pose(t, step)        # out only while the big bubble is out too: ids 1 (big), 2 (small)
+    c67.ob["lift"] = (1.0 if (away or wink) else 0.0) + (0.0 if S.noggin.home(t) else 1.0)
     s = S.bubble
     S.bubble_glow.default_value = (0.9 * seg(t, LEAVE, 36.8) * (1 - seg(t, 76.6, LAND))
                                    + 0.5 * bump(t, WINK, 0.1, 0.3))
