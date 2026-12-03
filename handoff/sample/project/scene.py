@@ -6,10 +6,11 @@ yarn and does the thing it was drawn as:
   74  59.00-65.10  "湖面映着群山"  her red zigzag stands up as mountains along the top of the card; the red
                     wave under the photo starts to roll like a lake; on "take" it rocks the card.
   67  65.10-68.70  "是在做梦，还是醒着？"  her white bubbles lift off the photo one by one and float up;
-                    on "awake" the big one pops and falls back as a loose thread.
-  80  68.70-75.85  "世界摇晃 / 碎掉吗？"  the table shakes; her black-and-silver strokes run on past the
-                    card as cracks across the cloth; on "break" everything holds still, then the
-                    cracks zip back into her strokes and nothing has broken.
+                    on "awake" the big one pops, recoils and is flung off the card onto the cloth.
+  80  68.70-75.85  "世界摇晃 / 碎掉吗？"  the cloth jolts on "if / world / to / shake" and each jolt
+                    cracks her strokes further out across the cloth, light in the seams; then it is
+                    quiet while they creep; on "break" everything holds, the cracks zip back into her
+                    strokes, and the camera stays on the unbroken card for a breath.
   79  75.85-80.00  "我们依然醒着？"  the omamori bow comes alive, cinches on "awake", and lifts the card
                     off the table; it ends hanging face-on, swaying: 毎日ハッピー！
 
@@ -41,7 +42,7 @@ N_FRAMES = 504
 PHOTOS = os.path.join(REPO, "taki", "photos")
 PREP = os.path.join(HERE, "prep", "out")
 # snaps that are animated on ones; everything else moves on twos like hand-posed stop motion
-ONES = [(66.55, 67.15), (72.10, 72.45), (74.60, 75.70), (77.05, 77.45)]
+ONES = [(66.55, 67.30), (72.10, 72.45), (74.60, 75.45), (77.05, 77.45)]
 
 KNIT_TOP = 0.20          # height of the knitted cloth surface (cm)
 CARD_TH = 0.09           # polaroid thickness
@@ -467,7 +468,7 @@ class Set:
             for i, p in enumerate(pw):
                 pw[i, 2] = self.surface_z(p[0], p[1], skip=None) + 0.06
             s = Strand(f"crack80_{k}", 260, 0.085, ink, yk.arclen(pw)[-1], preview=pv, seed=40 + k,
-                       ply_col=silver, fuzz_col=silver, twist=1.1, sheen=1.0, sheen_tint=silver, fuzz_per_cm=200)
+                       fuzz_col=(0.06, 0.055, 0.06), twist=1.6, sheen=0.6, sheen_tint=silver, fuzz_per_cm=160)
             g = Glow(f"seam80_{k}", 200, self.seam_mat)
             self.cracks.append({"path": pw, "L": yk.arclen(pw)[-1], "s": s, "k": k, "g": g})
         # 79: the bow — two loops and a heart knot coiled from one red yarn, outlined in white
@@ -634,9 +635,11 @@ def cam_state(S, t):
         (64.35, frame(74, 21.0, 50, -2, 0.4, 0.4)),           # pull back: the wave rocks the whole card
         (65.30, frame(67, 19.0, 60, 4, 0.2, 0.8)),
         (68.40, frame(67, 18.0, 64, 6, 1.0, 2.6)),           # drift up with the bubbles
-        (69.05, frame(80, 28.0, 64, 0, -0.2)),
-        (75.70, frame(80, 26.5, 66, 2, -0.1)),
-        (76.20, frame(79, 19.5, 57, -3, 2.0, 0.3)),
+        (69.05, frame(80, 27.0, 64, 0, -0.2)),
+        (72.50, frame(80, 26.0, 65, 1, -0.2)),
+        (74.70, frame(80, 22.5, 67, 2, 0.1)),             # quiet push-in toward her while the cracks creep
+        (75.85, frame(80, 22.2, 67, 2, 0.1)),             # hold on the whole, unbroken card
+        (76.30, frame(79, 19.5, 57, -3, 2.0, 0.3)),
         (77.45, frame(79, 19.0, 50, -2, 1.8, 0.8)),
         (79.20, frame(79, 31.0, 7, 0, -4.3, 5.3)),           # down to eye level with the hanging charm
         (80.00, frame(79, 30.4, 7, 0, -4.3, 5.35)),          # (card sits high: the last lyric line goes under it)
@@ -653,29 +656,23 @@ def cam_state(S, t):
     return eye, tgt
 
 
+JOLTS = [(68.90, 0.25), (69.94, 0.40), (70.76, 0.55), (71.64, 0.70), (72.18, 1.30)]   # And / if / world / to / shake
+
+
 def shake_amount(t):
-    if t < 68.85 or t > 74.72:
-        return 0.0
-    a = 0.15 + 0.6 * seg(t, 68.85, 72.18, ease_in)
-    a += 1.2 * bump(t, 72.18, 0.04, 0.45)
-    a = a * (1 - 0.3 * seg(t, 72.6, 73.2)) + 0.5 * seg(t, 73.2, 74.6, ease_in)
-    return a
+    """The world shakes in separate jolts on the words, and is still in between."""
+    return sum(a * bump(t, tj, 0.04, 0.26) for tj, a in JOLTS)
 
 
 def card_hop(n, t):
-    """(dz, tilt_x, tilt_y) of a card: the cloth jolts on the beats while the world shakes."""
-    sh = shake_amount(t)
-    if sh <= 0:
-        if n == 80 and 75.4 < t < 76.0:          # the cracks are home: the card lets out one small breath
-            return 0.10 * bump(t, 75.50, 0.07, 0.30), 0.0, 0.0
+    """(dz, tilt_x, tilt_y) of a card: the cloth jolts on the words."""
+    if n == 80 and 75.30 < t < 75.90:          # the cracks are home: the card lets out one small breath
+        return 0.10 * bump(t, 75.36, 0.07, 0.30), 0.0, 0.0
+    if shake_amount(t) < 1e-3:
         return 0.0, 0.0, 0.0
     rng = np.random.default_rng(n * 31)
-    ph = rng.uniform(0, 0.08)
-    dz = 0.0
-    for b in BEATS:
-        if 68.8 < b < 74.7:
-            dz += 0.07 * sh * bump(t, b + ph, 0.05, 0.16)
-    dz += 0.35 * bump(t, 72.18 + ph * 0.5, 0.05, 0.28)          # "shake"
+    ph = rng.uniform(0, 0.05)
+    dz = sum(a * (0.10 if a < 1 else 0.30) * bump(t, tj + ph, 0.05, 0.22) for tj, a in JOLTS)
     tx = dz * rng.normal(0, 0.12)
     ty = dz * rng.normal(0, 0.12)
     return dz, tx, ty
@@ -715,7 +712,7 @@ def apply(S, t, step):
     S.wall_glow.default_value = 0.22 + 0.58 * seg(t, 77.6, 79.6)
     # the desk lamp is re-aimed at each card between set-ups, always from the upper left
     hero = track(t, [(59.0, (0.0, 0.0)), (64.7, (0.0, 0.0)), (65.3, (10.2, 0.6)), (68.5, (10.2, 0.6)),
-                     (69.0, (20.4, -0.3)), (75.7, (20.4, -0.3)), (76.2, (30.0, 0.5))])
+                     (69.0, (20.4, -0.3)), (75.85, (20.4, -0.3)), (76.3, (30.0, 0.5))])
     tgt = Vector((hero[0], hero[1], 0.5))
     end = seg(t, 77.6, 78.9)
     off = Vector((-21.0, -5.0, 24.0)) * (1 - end) + Vector((-13.0, -24.0, 12.0)) * end
@@ -801,7 +798,7 @@ def pose67(S, t, step):
         s = rg["s"]
         if i == 1 and t >= POP:
             s.show(True)
-            s.set(popped(rg, t), closed=False)
+            s.set(popped(rg, t, S.rings[0]["s"].ry), closed=False)
             continue
         if not on or t > t0 + 3.6:
             s.show(False)
@@ -826,42 +823,53 @@ def pose67(S, t, step):
     c.ob["lift"] = float(lift)
 
 
-def popped(rg, t):
-    """The big bubble on "awake": the loop snaps open at the top, springs out, and the thread falls
-    back onto the photo in a loose curl."""
+LAND67 = (-0.9, 3.55)      # card-local: on the cloth just past 67's top edge, clear of both faces
+
+
+def popped(rg, t, ry0):
+    """The big bubble on "awake": the loop snaps open, recoils into a small crumpled tangle like a
+    broken rubber band, and is flung off the card; it lands on the cloth past the top edge."""
     t0, dx, dy, rise, tilt = BUBBLES[1]
-    cen0 = rg["c"] + np.array([dx, dy, rise]) * np.array([1, 1, 1]) * 1.0
-    r = rg["r"]
+    k0 = seg(POP, t0 + 0.05, t0 + 3.2, ease_out)
+    r = rg["r"] * (1 + 0.35 * seg(POP, t0, t0 + 2.2, ease_out))
+    cen0 = rg["c"] + np.array([dx * k0, dy * k0, ry0 + rise])
     u = np.linspace(0, 1, 140)
-    # open ring, gap at the top
-    gap = 0.06 + 0.30 * seg(t, POP, POP + 0.12, ease_out)
-    a = math.pi / 2 + (gap / 2 + (1 - gap) * u) * 2 * math.pi
-    ring = np.stack([r * np.cos(a), r * np.sin(a), np.zeros_like(u)], 1) + cen0
-    # landed thread: a lazy S on the photo near where the bubble was painted
-    L = 2 * math.pi * r * 0.92
-    land = np.stack([rg["c"][0] + (u - 0.5) * L * 0.62,
-                     rg["c"][1] + 0.35 * np.sin(u * 2 * math.pi * 1.25) - 0.15,
-                     np.full_like(u, rg["c"][2] + 0.06)], 1)
-    k = seg(t, POP + 0.06, POP + 0.42, ease_in)
-    P = ring * (1 - k) + land * k
-    # a little bounce when it lands, then it lies still
-    P[:, 2] += 0.12 * bump(t, POP + 0.42, 0.06, 0.18) * np.sin(math.pi * u)
+    # snap: the gap opens and the loop recoils and crumples
+    a = seg(t, POP, POP + 0.14, ease_out)
+    gap = 0.06 + 0.40 * a
+    ang = math.pi / 2 + (gap / 2 + (1 - gap) * u) * 2 * math.pi
+    rr = r * (1 - 0.55 * a) * (1 + 0.22 * a * np.sin(u * 2 * math.pi * 7))
+    tangle = np.stack([rr * np.cos(ang), rr * np.sin(ang), 0.10 * a * np.sin(u * 2 * math.pi * 5)], 1)
+    # flung up and back, off the card, onto the cloth
+    f = seg(t, POP + 0.10, POP + 0.62, smooth)
+    land_c = np.array([LAND67[0], LAND67[1], 0.02 + 0.10])
+    cen = cen0 * (1 - f) + land_c * f
+    cen[2] += 1.6 * math.sin(math.pi * f)
+    spin = 2.4 * f
+    cs, sn = math.cos(spin), math.sin(spin)
+    tangle = np.stack([tangle[:, 0] * cs - tangle[:, 1] * sn, tangle[:, 0] * sn + tangle[:, 1] * cs, tangle[:, 2]], 1)
+    # it settles into a loose curl lying on the cloth
+    c2 = seg(t, POP + 0.48, POP + 0.72, ease_out)
+    th = u * 2 * math.pi * 1.6
+    rad = 0.16 + 0.30 * u
+    curl = np.stack([rad * np.cos(th), rad * np.sin(th), np.zeros_like(u)], 1)
+    P = cen + tangle * (1 - c2) + curl * c2
+    P[:, 2] += 0.14 * bump(t, POP + 0.62, 0.05, 0.18) * np.sin(math.pi * u)
     return P
 
 
 # -- 80: cracks -----------------------------------------------------------------------------
+GROW = [(69.94, 0.12), (70.76, 0.16), (71.64, 0.18), (72.18, 0.24)]   # each jolt cracks them further
+
+
 def crack_len(t, k):
-    """Visible fraction of crack k: grows in crackles on the beats, zips back after "break"."""
-    if t < 70.2:
+    """Visible fraction of crack k: a step out on each jolt, then a quiet creep toward "break";
+    after the held beat they zip back into her strokes."""
+    if t < 69.94:
         return 0.0
-    start = 70.2 + 0.18 * k
-    g = 0.0
-    beats = [b for b in BEATS if start <= b <= 74.72] + [74.72]
-    n = len(beats)
-    for j, b in enumerate(beats):
-        g += (1.0 / n) * seg(t, b, b + 0.16, ease_out)
-    g = 0.04 * seg(t, start, start + 0.2) + 0.96 * g
-    back = seg(t, 75.08 + 0.03 * k, 75.52 + 0.03 * k, ease_in)
+    g = sum(w * seg(t, tj + 0.02 * k, tj + 0.14 + 0.02 * k, ease_out) for tj, w in GROW)
+    g += 0.30 * seg(t, 72.60, 74.62, smooth)
+    back = seg(t, 74.95 + 0.02 * k, 75.28 + 0.02 * k, ease_in)
     return g * (1 - back)
 
 
@@ -919,7 +927,7 @@ def pose79(S, t, step):
     if not on:
         return
     k = S.knot
-    perk = spring(t, 76.26, 0.30, 1.8, 4.0)                # loops stand up like ears
+    perk = spring(t, 76.40, 0.30, 1.8, 4.0)                # loops stand up like ears
     cinch = spring(t, 77.14, 0.12, 2.4, 5.0)               # "awake": the knot pulls tight
     pull = seg(t, 77.50, 78.60, smooth)                    # then they are drawn straight up
     for loop0, s, sgn in ((S.loopL0, S.loopL, -1), (S.loopR0, S.loopR, 1)):
