@@ -1,0 +1,243 @@
+"""prep_strokes — read Taki's hand-drawn strokes off the polaroid JPGs.
+
+For each card the sample animates, this writes into prep/out/:
+  <n>_clean.png   the photo with the strokes that will leave the card painted out (cv2 inpaint)
+  <n>_ids.png     which pixel belongs to which stroke (grey level = stroke index + 1, 0 = none);
+                  the card shader swaps original -> clean per stroke at the moment it lifts off
+  <n>.json        stroke centrelines in card pixels (x right, y down), ready for scene.py
+  check_<n>.jpg   the strokes drawn over the photo, to eyeball the fit
+
+Only the strokes that become yarn are painted out; faces, hands, dates and the rest of the
+writing stay exactly as photographed.
+
+  python3 prep/prep_strokes.py          (needs numpy + opencv-python)
+The outputs are committed, so re-rendering the sample needs only Blender.
+"""
+import json
+import math
+import os
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+PHOTOS = os.path.join(REPO, "taki", "photos")
+OUT = os.path.join(HERE, "out")
+
+
+def load(n):
+    im = cv2.imread(os.path.join(PHOTOS, f"{n}.jpg"))
+    return im, cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+
+
+def red_mask(hsv, smin=85, vmin=110):
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    return (((h <= 14) | (h >= 160)) & (s > smin) & (v > vmin))
+
+
+def white_mask(hsv, vmin=185, smax=55):
+    return (hsv[..., 2] > vmin) & (hsv[..., 1] < smax)
+
+
+def column_line(mask, x0, x1, y0, y1, step=6, smooth=3):
+    """A stroke that runs left to right: mean y of the mask in each column."""
+    pts = []
+    for x in range(x0, x1, step):
+        ys = np.nonzero(mask[y0:y1, x:x + step].any(axis=1))[0]
+        if len(ys):
+            pts.append((x + step / 2, y0 + ys.mean()))
+    P = np.array(pts, float)
+    if smooth > 1:
+        k = np.ones(smooth) / smooth
+        P[:, 1] = np.convolve(np.pad(P[:, 1], smooth // 2, mode="edge"), k, mode="valid")
+    return P
+
+
+def fit_circle(mask, cx, cy, r, lo=0.72, hi=1.3, iters=4):
+    ys, xs = np.nonzero(mask)
+    for _ in range(iters):
+        d = np.hypot(xs - cx, ys - cy)
+        sel = (d > lo * r) & (d < hi * r)
+        if sel.sum() < 20:
+            break
+        x, y = xs[sel].astype(float), ys[sel].astype(float)
+        A = np.stack([x, y, np.ones_like(x)], 1)
+        b = -(x * x + y * y)
+        (D, E, F), *_ = np.linalg.lstsq(A, b, rcond=None)
+        cx, cy = -D / 2, -E / 2
+        r = math.sqrt(max(cx * cx + cy * cy - F, 1.0))
+        lo, hi = max(lo, 0.8), min(hi, 1.22)
+    return cx, cy, r
+
+
+def save(n, im, clean, ids, data, draw):
+    os.makedirs(OUT, exist_ok=True)
+    cv2.imwrite(os.path.join(OUT, f"{n}_clean.png"), clean)
+    cv2.imwrite(os.path.join(OUT, f"{n}_ids.png"), ids)
+    with open(os.path.join(OUT, f"{n}.json"), "w") as f:
+        json.dump(data, f, indent=1)
+    chk = im.copy()
+    draw(chk)
+    side = np.concatenate([chk, clean], axis=1)
+    s = 1400 / side.shape[1]
+    cv2.imwrite(os.path.join(OUT, f"check_{n}.jpg"), cv2.resize(side, None, fx=s, fy=s),
+                [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+
+def paint_out(im, ids, radius=7):
+    return cv2.inpaint(im, (ids > 0).astype(np.uint8) * 255, radius, cv2.INPAINT_TELEA)
+
+
+# ------------------------------------------------------------------ 74: mountains and a lake
+def card74():
+    im, hsv = load(74)
+    red = red_mask(hsv)
+    mountains = column_line(red, 72, 566, 22, 150, step=5, smooth=3)
+    lake = column_line(red, 30, 866, 1092, 1205, step=6, smooth=3)
+    loose = red_mask(hsv, 45, 70)
+    ids = np.zeros(im.shape[:2], np.uint8)
+    reg = np.zeros_like(red)
+    reg[18:156, 60:574] = True
+    ids[cv2.dilate((loose & reg).astype(np.uint8), np.ones((15, 15), np.uint8)) > 0] = 1
+    reg[:] = False
+    reg[1086:1212, 20:876] = True
+    ids[cv2.dilate((loose & reg).astype(np.uint8), np.ones((15, 15), np.uint8)) > 0] = 2
+    clean = paint_out(im, ids, radius=13)
+
+    def draw(c):
+        for P, col in ((mountains, (255, 255, 0)), (lake, (0, 255, 255))):
+            cv2.polylines(c, [P.astype(np.int32)], False, col, 3)
+    save(74, im, clean, ids, {"size": [im.shape[1], im.shape[0]],
+                             "mountains": mountains.tolist(), "lake": lake.tolist()}, draw)
+
+
+# ------------------------------------------------------------------ 67: the bubbles ("做梦")
+LIFT_ORDER = [2, 0, 3, 1]      # top small one first, the big one in front of her finger last
+
+
+def card67():
+    im, hsv = load(67)
+    wh = white_mask(hsv, 175, 60)
+    guesses = [  # (cx, cy, r) by eye on the grid
+        (238, 290, 70), (650, 343, 128), (818, 152, 34), (771, 551, 29)]
+    wh = (hsv[..., 2] > 115) & (hsv[..., 1] < 85)
+    keep_out = np.zeros(wh.shape, bool)
+    keep_out[380:520, 560:665] = True        # her raised finger and hand stay
+    keep_out[440:560, 560:700] &= True
+    rings = []
+    ids = np.zeros(im.shape[:2], np.uint8)
+    yy, xx = np.mgrid[0:wh.shape[0], 0:wh.shape[1]]
+    for k, (cx, cy, r) in enumerate(guesses):
+        d = np.hypot(xx - cx, yy - cy)
+        m = wh & (d < 1.25 * r + 6) & ~keep_out
+        m = cv2.dilate(m.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0
+        ids[m & (ids == 0)] = LIFT_ORDER.index(k) + 1      # ids count up in the order they lift off
+        rings.append([cx, cy, r])
+    clean = paint_out(im, ids, radius=15)
+
+    def draw(c):
+        for cx, cy, r in rings:
+            cv2.circle(c, (int(cx), int(cy)), int(r), (0, 200, 255), 2)
+    save(67, im, clean, ids, {"size": [im.shape[1], im.shape[0]], "rings": rings}, draw)
+
+
+# ------------------------------------------------------------------ 79: the omamori bow
+def card79():
+    im, hsv = load(79)
+    red = red_mask(hsv)
+    wh = white_mask(hsv, 228, 40)
+    paint = red | wh
+    # the bow: two loops and the heart knot, everything above the roof lines
+    bow = np.zeros(red.shape, np.uint8)
+    cv2.ellipse(bow, (200, 128), (205, 118), -4, 0, 360, 1, -1)       # left loop
+    cv2.ellipse(bow, (800, 100), (215, 105), 6, 0, 360, 1, -1)        # right loop
+    cv2.ellipse(bow, (490, 100), (128, 100), 0, 0, 360, 1, -1)        # heart knot
+    roof = np.zeros(red.shape, np.uint8)  # the roof lines start under the knot and must stay
+    cv2.line(roof, (440, 190), (60, 520), 1, 70)
+    cv2.line(roof, (545, 190), (960, 500), 1, 70)
+    yy = np.mgrid[0:red.shape[0], 0:red.shape[1]][0]
+    m = (bow > 0) & ~((roof > 0) & (yy > 200))
+    ids = np.zeros(im.shape[:2], np.uint8)
+    ids[m] = 1
+    # frame (outside the photo window x 76-944, y 142-1310): the whole top band of the frame is
+    # bow, so it is refilled with the frame's own white (sampled from the clean side margins) and the
+    # card's fine texture borrowed from the left margin
+    win = np.zeros(red.shape, bool)
+    win[142:1310, 76:944] = True
+    H, W = red.shape
+    top = np.zeros(red.shape, bool)
+    top[:150] = True
+    fm = ((m | (top & (red | wh | (hsv[..., 1] > 60)))) & ~win)
+    fm = cv2.dilate(fm.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool) & ~win
+    m = m | fm
+    ids[m] = 1
+    lm = im[320:1280, 6:58].reshape(-1, 3).astype(np.float32)
+    rm = im[320:1280, 962:1012].reshape(-1, 3).astype(np.float32)
+    cl, cr = np.median(lm, 0), np.median(rm, 0)
+    ramp = np.linspace(0, 1, W)[None, :, None]
+    base = (cl * (1 - ramp) + cr * ramp) * np.ones((H, 1, 1), np.float32)
+    patch = im[300:1300, 4:62].astype(np.float32)
+    detail = patch - cv2.GaussianBlur(patch, (0, 0), 6)
+    tile = np.tile(detail, (1, int(np.ceil(W / patch.shape[1])) + 1, 1))[:, :W]
+    fill = np.clip(base[:300] + tile[:300], 0, 255).astype(np.uint8)
+    clean = im.copy()
+    clean[:300][fm[:300]] = fill[fm[:300]]
+    # photo window part: paint out from the curtain around it
+    clean = cv2.inpaint(clean, ((m & win) * 255).astype(np.uint8), 21, cv2.INPAINT_TELEA)
+    # hand-traced centrelines (card pixels), checked on check_79.jpg
+    left = [(430, 120), (380, 72), (300, 38), (190, 26), (90, 32), (30, 70), (22, 140), (55, 205),
+            (150, 238), (270, 225), (360, 182), (430, 140)]
+    right = [(555, 112), (620, 70), (720, 34), (840, 16), (950, 28), (1000, 80), (985, 150), (920, 185),
+             (800, 182), (690, 160), (610, 135), (555, 128)]
+    heart = {"c": [490, 98], "w": 205, "h": 160}
+
+    def draw(c):
+        for P in (left, right):
+            cv2.polylines(c, [np.array(P, np.int32)], True, (255, 255, 0), 3)
+        cx, cy = heart["c"]
+        hp = heart_curve(cx, cy, heart["w"], heart["h"])
+        cv2.polylines(c, [hp.astype(np.int32)], True, (0, 255, 255), 3)
+    save(79, im, clean, ids, {"size": [im.shape[1], im.shape[0]], "loop_left": left, "loop_right": right,
+                             "heart": heart}, draw)
+
+
+def heart_curve(cx, cy, w, h, n=80):
+    t = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    x = 16 * np.sin(t) ** 3
+    y = -(13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))
+    x = x / 32 * w + cx
+    y = (y + 2.5) / 30 * h + cy
+    return np.stack([x, y], 1)
+
+
+# ------------------------------------------------------------------ 80: where the cracks set out
+def card80():
+    im, hsv = load(80)
+    # stroke ends on the frame edge (card pixels) and the direction the crack runs outward (degrees,
+    # 0 = right, 90 = down).  Picked on the grid by eye: each sits on the end of one of her strokes.
+    starts = [
+        {"p": [925, 12], "dir": -62, "len": 1100},
+        {"p": [948, 335], "dir": -8, "len": 1250},
+        {"p": [945, 640], "dir": 22, "len": 900},
+        {"p": [22, 98], "dir": 196, "len": 1150},
+        {"p": [28, 535], "dir": 168, "len": 1000},
+        {"p": [52, 1205], "dir": 118, "len": 1050},
+        {"p": [330, 1232], "dir": 96, "len": 700},
+    ]
+    ids = np.zeros(im.shape[:2], np.uint8)
+
+    def draw(c):
+        for s in starts:
+            x, y = s["p"]
+            a = math.radians(s["dir"])
+            cv2.arrowedLine(c, (x, y), (int(x + 140 * math.cos(a)), int(y + 140 * math.sin(a))), (0, 255, 255), 4)
+    save(80, im, im.copy(), ids, {"size": [im.shape[1], im.shape[0]], "cracks": starts}, draw)
+
+
+if __name__ == "__main__":
+    card74()
+    card67()
+    card79()
+    card80()
+    print("wrote", sorted(os.listdir(OUT)))

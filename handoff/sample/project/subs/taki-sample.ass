@@ -1,0 +1,19 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Lyric,NekoRin Subs,58,&H00F2F4F6,&H00F2F4F6,&H66101010,&H88000000,0,0,0,0,100,100,2,0,1,2.2,1.6,2,120,120,64,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.22,0:00:03.10,Lyric,,0,0,0,,湖面映着群山。
+Dialogue: 0,0:00:03.10,0:00:06.30,Lyric,,0,0,0,,湖面映着群山。\N眼前这一切，承受得住吗？
+Dialogue: 0,0:00:06.30,0:00:10.84,Lyric,,0,0,0,,这一刻，是在做梦，还是醒着？
+Dialogue: 0,0:00:10.98,0:00:13.88,Lyric,,0,0,0,,要是连世界都摇晃起来，
+Dialogue: 0,0:00:13.88,0:00:17.06,Lyric,,0,0,0,,要是连世界都摇晃起来，\N就非得有什么碎掉吗？
+Dialogue: 0,0:00:17.06,0:00:20.32,Lyric,,0,0,0,,又或者，到那时我们依然醒着？
