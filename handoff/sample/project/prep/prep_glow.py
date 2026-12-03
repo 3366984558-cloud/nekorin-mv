@@ -89,8 +89,10 @@ def blob_random(mask, seed):
 def cards():
     C = {}
     C[78] = dict(mask=lambda h, s, v, sh: orange(h, s, v, 80, 120) | red(h, s, v, 70, 90),
-                 keep=[(110, 370, 400, 760), (500, 380, 740, 760), (60, 1260, 330, 1420)], order="y_up")
-    C[69] = dict(mask=lambda h, s, v, sh: gold(h, s, v) | (red(h, s, v, 60, 60) & box(sh, (140, 100, 920, 660))),
+                 keep=[(110, 370, 400, 760), (500, 380, 740, 760), (90, 940, 760, 1080),     # faces, his arm and hands
+                       (60, 1260, 640, 1420)], order="y_up")                                  # the date
+    # gold only: her red curtain runs into the face and hair, which never glow
+    C[69] = dict(mask=lambda h, s, v, sh: gold(h, s, v),
                  keep=[(620, 260, 860, 520), (380, 260, 620, 560)], order="angle",
                  group=lambda h, s, v, sh: (red(h, s, v, 60, 60)).astype(np.float32))
     C[73] = dict(mask=lambda h, s, v, sh: (red(h, s, v, 140, 150) & ~box(sh, (150, 200, 660, 880)))
@@ -121,9 +123,9 @@ def cards():
     C[75] = dict(mask=lambda h, s, v, sh: ((orange(h, s, v, 110, 110) | red(h, s, v, 110, 110))
                                            & ~box(sh, (140, 110, 900, 880)))
                  | ((orange(h, s, v, 60, 70) | red(h, s, v, 60, 70)) & box(sh, (225, 0, 650, 72))),
-                 keep=[(600, 110, 935, 880)], order="x",
+                 keep=[(600, 110, 1150, 880)], order="x",                  # her face, lips and hands
                  group=lambda h, s, v, sh: (~box(sh, (225, 0, 650, 72))).astype(np.float32))
-    C[80] = dict(mask=lambda h, s, v, sh: black(h, s, v, 75) & (~box(sh, (60, 105, 762, 1212)) | box(sh, (60, 240, 300, 1010), (560, 105, 762, 560)))
+    C[80] = dict(mask=lambda h, s, v, sh: black(h, s, v, 75) & (~box(sh, (60, 105, 762, 1250)) | box(sh, (60, 240, 262, 1010), (560, 105, 762, 560)))
                  & ~box(sh, (0, 1250, 960, 1491)),
                  keep=[(290, 300, 640, 700), (560, 560, 762, 1212)], order="angle", tint=(0.82, 0.88, 1.0),
                  group=lambda h, s, v, sh: (blob_random(black(h, s, v, 75), 80) > 0.5).astype(np.float32))
